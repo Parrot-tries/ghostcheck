@@ -1,5 +1,7 @@
 # GHOSTCHECK
 
+[![CI](https://github.com/Parrot-tries/ghostcheck/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Parrot-tries/ghostcheck/actions/workflows/ci.yml)
+
 **Repository intelligence for AI coding instructions.** GHOSTCHECK compares the instructions in `AGENTS.md`, `CLAUDE.md`, README files, and contributor docs against what actually exists in the repository: files, manifests, lockfiles, package managers, frameworks, scripts, environments, and Git history.
 
 Every finding cites the instruction location, the repository evidence, a confidence basis, and a concrete suggested correction. Nothing is guessed, and nothing is modified without review.
