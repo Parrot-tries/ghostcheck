@@ -34,6 +34,9 @@ export default function RootLayout({ children }: { children: ReactNode }): React
               <Link href="/docs" className="hover:text-mist-200">
                 Documentation
               </Link>
+              <a href="https://github.com/Parrot-tries/ghostcheck" className="hover:text-mist-200" rel="noreferrer">
+                Source
+              </a>
               <a href="/api/health" className="hover:text-mist-200">
                 API health
               </a>

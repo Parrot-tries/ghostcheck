@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 const LINKS = [
-  { href: "/", label: "Overview", exact: true },
+  { href: "/overview", label: "Overview", exact: true },
   { href: "/repos", label: "Repositories", exact: false },
   { href: "/onboarding", label: "New scan", exact: true },
   { href: "/history", label: "History", exact: true },
@@ -42,6 +42,13 @@ export function Nav(): ReactNode {
             );
           })}
         </nav>
+        <a
+          href="https://github.com/Parrot-tries/ghostcheck"
+          className="rounded-md border border-ink-700 px-2.5 py-1.5 text-xs font-medium text-mist-300 transition-colors hover:border-ink-600 hover:text-mist-100"
+          rel="noreferrer"
+        >
+          Source <span aria-hidden="true">↗</span>
+        </a>
         <Link href="/onboarding" className="btn-primary ml-auto hidden sm:inline-flex xl:ml-0">
           Scan repository
         </Link>
