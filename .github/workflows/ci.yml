@@ -32,7 +32,16 @@ jobs:
         run: npm run build
 
       - name: Run unit tests
-        run: npm test
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee vitest.log
+
+      - name: Surface unit test failures
+        if: failure()
+        run: |
+          grep -E "AssertionError|FAIL |×|Expected|Received" vitest.log | head -n 12 | while IFS= read -r line; do
+            echo "::error::$line"
+          done || true
 
   e2e:
     name: Playwright · browser suite

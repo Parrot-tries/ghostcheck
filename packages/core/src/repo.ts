@@ -1,8 +1,8 @@
 import { lstat, readdir, readFile, realpath, stat } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { basename as pathBasename, join, resolve } from "node:path";
 import type { FileKind, GhostcheckConfig, RepositoryFile, ScanLimits } from "@ghostcheck/shared";
 import { DEFAULT_CONFIG } from "./config.js";
-import { basename, classifyFile, shouldReadText } from "./files.js";
+import { classifyFile, shouldReadText } from "./files.js";
 import { BUILTIN_IGNORED_DIRS, compileIgnoreRules, isIgnoredByRules, parseIgnoreLines, readIgnoreFile } from "./ignore.js";
 import type { IgnoreRule, RawIgnoreRule } from "./ignore.js";
 import { errorMessage, toPosix } from "./util.js";
@@ -117,7 +117,7 @@ export async function ingestRepository(selectedPath: string, options: IngestOpti
   };
 
   const rootDir = await detectRepositoryRoot(selectedPath);
-  const rootName = basename(rootDir) || "repository";
+  const rootName = pathBasename(rootDir) || "repository";
   const limits: ScanLimits = {
     maxFiles: config.maxFiles,
     maxTotalBytes: config.maxTotalBytes,

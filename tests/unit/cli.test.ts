@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import type { ScanReport } from "@ghostcheck/shared";
 import { GhostcheckStore } from "@ghostcheck/core";
 import { copyFixture, makeTempDir, productRoot, removeDir } from "./helpers.js";
@@ -58,7 +58,7 @@ describe("ghostcheck CLI", () => {
     const report = JSON.parse(result.stdout) as ScanReport;
     expect(report.schemaVersion).toBe("1.0");
     expect(report.sourceType).toBe("local");
-    expect(report.repoName).toBe(sample);
+    expect(report.repoName).toBe(basename(sample));
     expect(report.git.enabled).toBe(false);
     expect(report.summary.findings).toBe(14);
     expect(report.summary.findingsBySeverity).toMatchObject({ CRITICAL: 2, WARNING: 11, NOTICE: 1, INFORMATION: 0 });
