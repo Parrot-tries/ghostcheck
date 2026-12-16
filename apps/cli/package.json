@@ -1,0 +1,22 @@
+{
+  "name": "@ghostcheck/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "ghostcheck": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node ../../scripts/make-bin.mjs"
+  },
+  "dependencies": {
+    "@ghostcheck/analyzer": "0.1.0",
+    "@ghostcheck/core": "0.1.0",
+    "@ghostcheck/shared": "0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12"
+  }
+}

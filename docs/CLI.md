@@ -1,0 +1,160 @@
+# GHOSTCHECK CLI Reference
+
+The CLI shares the analyzer with the web app and produces the same `ScanReport`. It is a workspace package, built with `npm run build:packages` and run through npm:
+
+```powershell
+npm run cli -- scan <path> [options]
+```
+
+Or call the built file directly:
+
+```powershell
+node apps/cli/dist/index.js scan <path>
+```
+
+| Command | Purpose |
+| --- | --- |
+| `scan <path>` | Scan a repository directory |
+| `compare <base.json> <target.json>` | Compare two saved reports |
+| `explain <report.json> <findingId>` | Print full finding detail |
+| `config [path]` | Show the resolved configuration |
+| `version` | Print tool, schema, and Node versions |
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| 0 | Scan completed; no `--fail-on` threshold was triggered |
+| 1 | Scan or command error (timeout, unreadable report, finding not found) |
+| 2 | Findings at or above the `--fail-on` severity exist |
+| 64 | Usage error |
+| 130 | Interrupted (Ctrl+C); no report is produced |
+
+The default `--fail-on` is `never`, so a completed scan exits 0 regardless of findings unless a threshold is requested.
+
+## `scan`
+
+```
+ghostcheck scan <path>
+  [--json] [--out <file>] [--db <file>]
+  [--config <file>] [--no-repo-config]
+  [--fail-on critical|warning|notice|information|never]
+  [--max-files N] [--max-duration-ms N] [--no-git]
+  [--zip] [--quiet] [--no-progress] [--no-color] [--help]
+```
+
+| Flag | Behavior |
+| --- | --- |
+| `--json` | Print the complete report JSON to stdout; suppresses progress |
+| `--out FILE` | Write the report JSON to a file |
+| `--db FILE` | Persist the scan in a SQLite database (same schema as the web app) |
+| `--config FILE` | Merge a `.ghostcheck.json`-style file over repo config |
+| `--no-repo-config` | Ignore `.ghostcheck.json` inside the scanned repository |
+| `--fail-on LEVEL` | Exit 2 when any finding is at or above that severity |
+| `--max-files N` | Override the file-count ceiling |
+| `--max-duration-ms N` | Override the time budget |
+| `--no-git` | Disable Git history inspection for this scan |
+| `--zip` | Treat the directory as an extracted archive; no Git inspection |
+| `--quiet` | Suppress progress and step output |
+| `--no-progress` | Suppress only the live progress line |
+| `--no-color` | Disable ANSI color |
+
+Examples:
+
+```powershell
+# Human-readable scan of the sample fixture
+npm run cli -- scan tests/fixtures/sample-repo
+
+# Machine-readable report written and persisted
+npm run cli -- scan tests/fixtures/sample-repo --json --out scan.json --db ghostcheck.db
+
+# CI gate: fail on warnings or worse
+npm run cli -- scan . --fail-on warning --no-progress
+
+# Uploaded-archive-style scan: no Git history
+npm run cli -- scan .\unzipped-repo --zip
+```
+
+Human output includes the repository summary, limits and warnings, pipeline step timings, then each finding with rule id, location, confidence, evidence, and the suggested correction. JSON output is the same report the web app downloads.
+
+## `compare`
+
+```
+ghostcheck compare <base.json> <target.json> [--json]
+```
+
+Compares finding identity sets: new, resolved, and persisting findings, with counts and a one-line summary. Both inputs must be saved `ScanReport` JSON files.
+
+```powershell
+npm run cli -- compare before.json after.json --json
+```
+
+Always exits 0 when both reports load; errors exit 1.
+
+## `explain`
+
+```
+ghostcheck explain <report.json> <findingId> [--json]
+```
+
+Prints the documented instruction, explanation, evidence list, confidence basis, and suggested correction for one finding.
+
+```powershell
+npm run cli -- explain scan.json finding-abc123
+```
+
+Unknown finding ids print the known ids and exit 1.
+
+## `config`
+
+```
+ghostcheck config [path] [--config <file>] [--json]
+```
+
+Resolves the repository root, loads `.ghostcheck.json`, and prints the effective configuration. `--config` overlays another file for inspection.
+
+```powershell
+npm run cli -- config . --json
+```
+
+Note: the `--json` flag is parsed per command; place it after the command name.
+
+## `version`
+
+```powershell
+npm run cli -- version
+```
+
+```json
+{
+  "name": "ghostcheck",
+  "version": "0.1.0",
+  "schemaVersion": "1.0",
+  "node": "v26.15.0"
+}
+```
+
+## Configuration file
+
+`ghostcheck` reads `.ghostcheck.json` from the detected repository root unless `--no-repo-config` is set.
+
+```json
+{
+  "disabledRules": ["duplicate-instruction"],
+  "severityOverrides": { "outdated-documentation": "WARNING" },
+  "ignore": ["vendor/**", "docs/legacy/**"],
+  "maxFiles": 8000,
+  "maxTotalBytes": 52428800,
+  "maxFileBytes": 2097152,
+  "maxDurationMs": 60000,
+  "gitHistory": true
+}
+```
+
+Limits are enforced as bounds: `maxFiles` 1–50,000; `maxTotalBytes` 1 KiB–500 MiB; `maxFileBytes` 256 B–10 MiB; `maxDurationMs` 100 ms–10 min. Unknown rule ids and unknown keys are rejected.
+
+## Notes
+
+- The CLI does not upload anything. It reads the target directory and, unless disabled, inspects local Git history.
+- Reports contain source line text for findings; treat saved reports as you would the repository itself.
+- The CLI has no authentication concerns, but it also has no sandbox: it reads every eligible file in the target directory.

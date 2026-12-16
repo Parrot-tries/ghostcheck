@@ -1,0 +1,26 @@
+{
+  "name": "@ghostcheck/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@ghostcheck/shared": "0.1.0",
+    "adm-zip": "0.6.1"
+  },
+  "devDependencies": {
+    "@types/adm-zip": "0.6.0",
+    "@types/node": "26.6.12"
+  }
+}

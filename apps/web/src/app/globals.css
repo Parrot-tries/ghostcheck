@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: #07090f;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(1100px 520px at 85% -10%, rgba(124, 140, 255, 0.12), transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, rgba(80, 200, 180, 0.06), transparent 55%),
+    #07090f;
+  color: #eef2ff;
+  font-feature-settings: "cv02", "cv03", "cv04", "ss01";
+}
+
+::selection {
+  background: rgba(124, 140, 255, 0.35);
+}
+
+*:focus-visible {
+  outline: 2px solid #aab4ff;
+  outline-offset: 2px;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-xl border border-ink-700/70 bg-ink-900/80 shadow-panel;
+  }
+  .panel-subtle {
+    @apply rounded-lg border border-ink-700/50 bg-ink-850/60;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-signal text-ink-950 hover:bg-signal-soft;
+  }
+  .btn-ghost {
+    @apply btn border border-ink-700 bg-ink-850 text-mist-100 hover:border-ink-600 hover:bg-ink-800;
+  }
+  .btn-danger {
+    @apply btn border border-red-500/40 bg-red-500/10 text-red-200 hover:bg-red-500/20;
+  }
+  .input {
+    @apply w-full rounded-lg border border-ink-700 bg-ink-950/70 px-3 py-2 text-sm text-mist-100 placeholder:text-mist-400 focus:border-signal/70 focus:outline-none;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-mist-400;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-md border border-ink-700 bg-ink-850 px-2 py-0.5 font-mono text-[11px] text-mist-300;
+  }
+  .link {
+    @apply text-signal-soft underline-offset-4 hover:underline;
+  }
+  .code-block {
+    @apply overflow-x-auto rounded-lg border border-ink-700/70 bg-ink-950 p-4 font-mono text-xs leading-6 text-mist-200;
+  }
+  .table-base {
+    @apply w-full border-collapse text-left text-sm;
+  }
+  .table-base th {
+    @apply border-b border-ink-700 px-4 py-2.5 text-xs font-medium uppercase tracking-wider text-mist-400;
+  }
+  .table-base td {
+    @apply border-b border-ink-800 px-4 py-3 align-top text-mist-200;
+  }
+  .table-base tr:last-child td {
+    @apply border-b-0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

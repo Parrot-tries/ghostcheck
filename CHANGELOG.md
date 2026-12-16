@@ -1,0 +1,43 @@
+# Changelog
+
+All notable changes to GHOSTCHECK are recorded here. The format follows Keep a Changelog; versions use semantic versioning.
+
+## [Unreleased]
+
+No unreleased changes yet.
+
+## [0.1.0] - 2026-12-16
+
+### Added
+
+- Local repository scans with root detection and in-place reads.
+- ZIP archive uploads with traversal-safe extraction, entry/size ceilings, and cleanup.
+- Instruction discovery for AGENTS.md, CLAUDE.md, GEMINI.md, .cursorrules, .windsurfrules, .clinerules, Copilot instructions, Cursor rules, contributing files, root READMEs, and docs.
+- Structured instruction extraction with line ranges and category classification.
+- Repository facts: ecosystems, manifests, lockfiles, dependencies, scripts, package managers, frameworks, build tools, source dirs, environment requirements.
+- Ten deterministic rules: path-missing, missing-config, command-tooling-mismatch, package-manager-mismatch, framework-mismatch, duplicate-instruction, contradictory-requirement, outdated-documentation, environment-mismatch, removed-component.
+- Evidence, confidence basis, and suggested corrections on findings.
+- Bounded Git history inspection for deletions, renames, and stale documentation.
+- Repository graph with bounded nodes and edges.
+- Finding review with accept/reject/reset and an append-only audit.
+- Unified patch export from accepted automatic corrections.
+- Scan comparison by finding identity.
+- Schema-versioned JSON reports shared by web and CLI.
+- SQLite persistence with migrations and interrupted-scan recovery.
+- Next.js interface: landing, onboarding, repositories, history, findings, instruction explorer, graph explorer, configuration, docs, 404/error states.
+- CLI: scan, compare, explain, config, version with documented exit codes.
+- 45 Vitest tests and 8 Playwright browser tests.
+- Documentation set: README, architecture, roadmap, prior art, security, contributing, API, CLI, deployment.
+
+### Known limitations
+
+- No authentication; single-user local deployment only.
+- No GitHub API integration in this release.
+- Semantic/LLM analysis is `not_run`.
+- Instruction extraction is heuristic and English-centric.
+- Ingestion and graph ceilings truncate very large repositories; the report states it.
+- ZIP scans have no Git history.
+- Patch export is a diff, applied manually.
+
+[Unreleased]: https://github.com/Parrot-tries/ghostcheck/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Parrot-tries/ghostcheck/releases/tag/v0.1.0

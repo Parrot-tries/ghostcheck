@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+.next/
+out/
+*.tsbuildinfo
+
+# Runtime data — scans, uploads, SQLite database
+.ghostcheck/
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Test and tool output
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+coverage/
+.vitest/
+*.log
+
+# Environment and editor state
+.env
+.env.local
+.env.*.local
+!.env.example
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
