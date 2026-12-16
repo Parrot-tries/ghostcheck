@@ -99,7 +99,7 @@ export function PageHeader({
       <div className="min-w-0">
         {eyebrow ? <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-signal-soft">{eyebrow}</p> : null}
         <h1 className="text-2xl font-semibold tracking-tight text-mist-100 sm:text-3xl">{title}</h1>
-        {description ? <p className="mt-2 max-w-3xl text-sm leading-6 text-mist-300">{description}</p> : null}
+        {description ? <p className="mt-2 max-w-3xl break-words text-sm leading-6 text-mist-300 [overflow-wrap:anywhere]">{description}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
