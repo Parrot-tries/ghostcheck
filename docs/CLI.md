@@ -17,6 +17,7 @@ node apps/cli/dist/index.js scan <path>
 | `scan <path>` | Scan a repository directory |
 | `compare <base.json> <target.json>` | Compare two saved reports |
 | `sarif <report.json>` | Convert a saved report into a SARIF 2.1.0 log |
+| `cleanup --db <file> --keep <n>` | Prune older terminal scans per repository from a SQLite database |
 | `explain <report.json> <findingId>` | Print full finding detail |
 | `config [path]` | Show the resolved configuration |
 | `version` | Print tool, schema, and Node versions |
@@ -104,6 +105,21 @@ Converts a saved `ScanReport` JSON file into a SARIF 2.1.0 log for code-scanning
 npm run cli -- scan . --json --out scan.json
 npm run cli -- sarif scan.json --out ghostcheck.sarif
 ```
+
+## `cleanup`
+
+```
+ghostcheck cleanup --db <file> --keep <n> [--dry-run] [--repo <repoId>] [--json]
+```
+
+Applies per-repository retention to a SQLite database created by `scan --db` or the web app. For each repository, the newest `--keep` terminal scans (`completed`, `failed`, `cancelled`) are preserved and older terminal scans are deleted together with their report JSON, instruction snapshots, findings, and review audit rows. Queued and running scans are never counted or removed; cancel them first. `--keep` must be a non-negative integer (`0`–`1000000`). `--repo` limits pruning to one repository id. `--dry-run` reports what would be removed without deleting anything. `--json` prints a machine-readable payload with `keepPerRepo`, `dryRun`, `deletedCount`, `matchedCount`, and the affected scans.
+
+```powershell
+npm run cli -- cleanup --db ghostcheck.db --keep 20 --dry-run --json
+npm run cli -- cleanup --db ghostcheck.db --keep 20
+```
+
+A missing database file exits 1; invalid or missing flags exit 64.
 
 ## `explain`
 

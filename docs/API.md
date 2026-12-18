@@ -124,6 +124,14 @@ Query: `repoId` (optional). Returns the most recent 100 scans.
 
 Does not include the full report; fetch that separately.
 
+### `DELETE /api/scans/{scanId}`
+
+Deletes a terminal scan (`completed`, `failed`, or `cancelled`) and all of its normalized rows: report JSON, instruction snapshots, findings, and review audit entries. Returns `{ "deleted": true, "scanId": "scan-…" }`. A queued or running scan returns `409`; an unknown id returns `404`.
+
+```json
+{ "deleted": true, "scanId": "scan-…" }
+```
+
 ### `GET /api/scans/{scanId}/report`
 
 Complete `ScanReport` JSON. `?download=1` adds `Content-Disposition: attachment; filename="ghostcheck-<id>.json"`. `?format=sarif` returns a SARIF 2.1.0 log with `Content-Type: application/sarif+json; charset=utf-8` and, with `?download=1`, filename `ghostcheck-<id>.sarif`. Any other `format` returns `400`.
@@ -208,6 +216,40 @@ Applies accepted findings with an automatic correction to the instruction snapsh
 ```
 
 `action` is `accepted`, `rejected`, or `reset`. `note` is optional; the route accepts up to 2000 characters and the store keeps at most 500. Only completed scans can be reviewed. Response: `{ "finding": { …updated finding… }, "action": { …stored review action… } }`.
+
+## Retention
+
+### `POST /api/maintenance/prune`
+
+Keeps the newest `keepPerRepo` terminal scans per repository and removes older terminal scans together with their reports, snapshots, findings, and review history. Queued and running scans are never counted or removed.
+
+```json
+{ "keepPerRepo": 20, "dryRun": true }
+```
+
+`keepPerRepo` is an integer from `0` to `10000`; `dryRun` defaults to `false`. Response:
+
+```json
+{
+  "keepPerRepo": 20,
+  "dryRun": true,
+  "deletedCount": 0,
+  "matchedCount": 4,
+  "scans": [
+    {
+      "id": "scan-…",
+      "repoId": "repo-…",
+      "repoName": "sample-repo",
+      "status": "completed",
+      "sourceType": "local",
+      "createdAt": "…",
+      "completedAt": "…"
+    }
+  ]
+}
+```
+
+When `dryRun` is `true`, `deletedCount` is always `0` and `matchedCount` is the number of scans that would be removed; otherwise `deletedCount` equals `matchedCount`.
 
 ## Comparison
 

@@ -69,6 +69,7 @@ npm run cli -- scan <path> [--json] [--out report.json] [--db ghostcheck.db]
 npm run cli -- scan <path> --fail-on warning        # CI gate, exit 2 on findings
 npm run cli -- compare before.json after.json --json
 npm run cli -- sarif report.json --out report.sarif
+npm run cli -- cleanup --db ghostcheck.db --keep 20 --dry-run
 npm run cli -- explain report.json <findingId>
 npm run cli -- config . --json
 npm run cli -- version
@@ -85,8 +86,9 @@ Highlights:
 ```text
 GET  /api/health
 POST /api/scans                    { "path": "C:\\work\\repo" }  or multipart ZIP
-GET  /api/scans/{id}
+GET  /api/scans/{id}               DELETE /api/scans/{id}
 GET  /api/scans/{id}/report?download=1
+POST /api/maintenance/prune        { "keepPerRepo": 20, "dryRun": true }
 GET  /api/scans/{id}/report?format=sarif&download=1
 GET  /api/scans/{id}/patch
 POST /api/scans/{id}/findings/{findingId}/review

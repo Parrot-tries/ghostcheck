@@ -175,6 +175,56 @@ describe("ghostcheck CLI", () => {
     expect(runCli(["sarif", badReport]).status).toBe(1);
   });
 
+  it("cleans up terminal scans from a SQLite database with dry-run support", () => {
+    const dir = tempDir("cli-cleanup");
+    const db = join(dir, "cleanup.db");
+    const sample = copyFixture("sample-repo");
+    const scan = runCli(["scan", sample, "--json", "--quiet", "--no-git", "--db", db]);
+    expect(scan.status, scan.stderr).toBe(0);
+    const report = JSON.parse(scan.stdout) as ScanReport;
+
+    expect(runCli(["cleanup", "--json"]).status).toBe(64);
+    expect(runCli(["cleanup", "--db", db, "--keep=-1"]).status).toBe(64);
+    expect(runCli(["cleanup", "--db", db, "--keep", "1.5"]).status).toBe(64);
+    const missingDb = runCli(["cleanup", "--db", join(dir, "missing.db"), "--keep", "10"]);
+    expect(missingDb.status).toBe(1);
+    expect(missingDb.stderr).toContain("does not exist");
+
+    const preview = runCli(["cleanup", "--db", db, "--keep", "0", "--dry-run", "--json"]);
+    expect(preview.status, preview.stderr).toBe(0);
+    const previewPayload = JSON.parse(preview.stdout) as { dryRun: boolean; deletedCount: number; matchedCount: number; scans: Array<{ id: string }> };
+    expect(previewPayload).toMatchObject({ dryRun: true, deletedCount: 0, matchedCount: 1 });
+    expect(previewPayload.scans[0]?.id).toBe(report.scanId);
+
+    const store = new GhostcheckStore(db);
+    try {
+      expect(store.getReport(report.scanId)).not.toBeNull();
+    } finally {
+      store.close();
+    }
+
+    const textPreview = runCli(["cleanup", "--db", db, "--keep", "0", "--dry-run"]);
+    expect(textPreview.status).toBe(0);
+    expect(textPreview.stdout).toContain("Would remove 1 scan(s)");
+
+    const cleaned = runCli(["cleanup", "--db", db, "--keep", "0", "--json"]);
+    expect(cleaned.status, cleaned.stderr).toBe(0);
+    const cleanedPayload = JSON.parse(cleaned.stdout) as { dryRun: boolean; deletedCount: number; matchedCount: number };
+    expect(cleanedPayload).toMatchObject({ dryRun: false, deletedCount: 1, matchedCount: 1 });
+
+    const reopened = new GhostcheckStore(db);
+    try {
+      expect(reopened.getScan(report.scanId)).toBeNull();
+      expect(reopened.getReport(report.scanId)).toBeNull();
+      expect(reopened.listRepos().find((repo) => repo.name === basename(sample))?.scanCount).toBe(0);
+    } finally {
+      reopened.close();
+    }
+    const again = runCli(["cleanup", "--db", db, "--keep", "0", "--json"]);
+    expect(again.status).toBe(0);
+    expect(JSON.parse(again.stdout)).toMatchObject({ deletedCount: 0, matchedCount: 0 });
+  });
+
   it("explains a finding by id in text and JSON, and rejects unknown ids", () => {
     const dir = tempDir("cli-explain");
     const out = join(dir, "sample.json");

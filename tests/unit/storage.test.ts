@@ -112,6 +112,82 @@ describe("GhostcheckStore", () => {
     expect(store.getSetting("defaultConfig", {})).toEqual({ maxFiles: 123 });
   });
 
+  it("deletes terminal scans with all normalized rows and refuses active scans", async () => {
+    const store = openStore();
+    const dir = makeTempDir("delete-scan");
+    dirs.push(dir);
+    const repo = store.ensureRepo("sample-repo", "local", fixturePath("sample-repo"));
+    const scan = store.createScan({ id: "scan-delete-1", repoId: repo.id, sourceType: "local", sourceUri: fixturePath("sample-repo") });
+    const { report, snapshots } = await runScan({
+      sourcePath: fixturePath("sample-repo"),
+      sourceType: "local",
+      scanId: scan.id,
+      useRepoConfigFile: false,
+      configPatch: { gitHistory: false },
+    });
+    store.saveScanReport(report, snapshots);
+    const target = report.findings[0]!;
+    store.reviewFinding(scan.id, target.id, "accepted", "checked");
+    expect(store.listReviewActions(scan.id)).toHaveLength(1);
+    expect(store.listInstructionSnapshots(scan.id)["AGENTS.md"]).toBeDefined();
+
+    const active = store.createScan({ id: "scan-active-1", repoId: repo.id, sourceType: "local", sourceUri: fixturePath("sample-repo"), status: "running" });
+    expect(store.deleteScan(active.id)).toBe("active");
+    expect(store.getScan(active.id)).not.toBeNull();
+    expect(store.deleteScan("scan-missing")).toBe("not_found");
+
+    expect(store.deleteScan(scan.id)).toBe("deleted");
+    expect(store.getScan(scan.id)).toBeNull();
+    expect(store.getReport(scan.id)).toBeNull();
+    expect(store.getRepo(repo.id)?.scanCount).toBe(1);
+    expect(store.listReviewActions(scan.id)).toEqual([]);
+    expect(store.listInstructionSnapshots(scan.id)).toEqual({});
+    expect(store.getLatestFinding(target.id)).toBeNull();
+    expect(store.deleteScan(scan.id)).toBe("not_found");
+  });
+
+  it("prunes older terminal scans per repository while preserving the newest keep count and active scans", () => {
+    const store = openStore();
+    const repoA = store.ensureRepo("repo-a", "local", "C:/repos/a");
+    const repoB = store.ensureRepo("repo-b", "local", "C:/repos/b");
+    const add = (id: string, repoId: string, status: "completed" | "failed" | "cancelled" | "running" | "queued", sourceUri: string) => {
+      store.createScan({ id, repoId, sourceType: "local", sourceUri, status });
+      if (status !== "queued" && status !== "running") {
+        store.updateScan(id, { status, progress: 100, stage: "Completed", completedAt: "2026-01-01T00:00:00.000Z" });
+      }
+      return id;
+    };
+    add("scan-a-1", repoA.id, "completed", "C:/repos/a");
+    add("scan-a-2", repoA.id, "failed", "C:/repos/a");
+    add("scan-a-3", repoA.id, "cancelled", "C:/repos/a");
+    add("scan-a-4", repoA.id, "completed", "C:/repos/a");
+    add("scan-a-active", repoA.id, "running", "C:/repos/a");
+    add("scan-b-1", repoB.id, "completed", "C:/repos/b");
+    add("scan-b-2", repoB.id, "completed", "C:/repos/b");
+    add("scan-b-queued", repoB.id, "queued", "C:/repos/b");
+
+    const preview = store.pruneScans({ keep: 2, dryRun: true });
+    expect(preview.map((scan) => scan.id).sort()).toEqual(["scan-a-1", "scan-a-2"]);
+    expect(store.getScan("scan-a-1")).not.toBeNull();
+    expect(store.pruneScans({ keep: 2, repoId: repoB.id, dryRun: true })).toEqual([]);
+
+    const removed = store.pruneScans({ keep: 1 });
+    expect(removed.map((scan) => scan.id).sort()).toEqual(["scan-a-1", "scan-a-2", "scan-a-3", "scan-b-1"]);
+    expect(store.getScan("scan-a-4")).not.toBeNull();
+    expect(store.getScan("scan-a-active")).not.toBeNull();
+    expect(store.getScan("scan-a-1")).toBeNull();
+    expect(store.getScan("scan-b-2")).not.toBeNull();
+    expect(store.getScan("scan-b-queued")).not.toBeNull();
+    expect(store.pruneScans({ keep: 0, dryRun: true }).map((scan) => scan.id).sort()).toEqual(["scan-a-4", "scan-b-2"]);
+    expect(store.pruneScans({ keep: 0, repoId: repoA.id }).map((scan) => scan.id)).toEqual(["scan-a-4"]);
+    expect(store.getScan("scan-a-4")).toBeNull();
+    expect(store.getScan("scan-a-active")).not.toBeNull();
+    expect(store.getScan("scan-b-2")).not.toBeNull();
+    expect(store.pruneScans({ keep: 1 })).toEqual([]);
+    expect(() => store.pruneScans({ keep: -1 })).toThrow(RangeError);
+    expect(() => store.pruneScans({ keep: 1.5 })).toThrow(RangeError);
+  });
+
   it("reopens an existing database file without losing records", () => {
     const dir = makeTempDir("reopen");
     dirs.push(dir);

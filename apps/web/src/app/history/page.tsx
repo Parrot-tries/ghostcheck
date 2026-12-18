@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { getStore } from "@/lib/server";
 import { EmptyState, PageHeader, StatusBadge, formatDateTime } from "@/components/ui";
+import { RetentionPanel } from "@/components/RetentionPanel";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Scan history" };
@@ -24,6 +25,8 @@ export default function HistoryPage(): ReactNode {
           </Link>
         }
       />
+
+      <RetentionPanel />
 
       <section className="panel mb-6 p-5">
         <h2 className="text-base font-semibold text-mist-100">Compare two completed scans</h2>

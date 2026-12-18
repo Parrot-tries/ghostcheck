@@ -26,6 +26,7 @@
 - Additional instruction-format fixtures.
 - Hardening malformed ZIP and malformed instruction edge cases.
 - SARIF 2.1.0 report export through the analyzer, CLI, HTTP API and web UI.
+- Report retention and cleanup: per-repository pruning via store, CLI, API, and the `/history` UI, plus single-scan deletion for terminal scans.
 
 ## Planned
 
@@ -35,7 +36,6 @@
 - `.ghostcheck.json` schema documentation and example repository.
 - More rule fixtures: monorepos, Python-only projects, Go/Rust projects, Docker-first repositories.
 - Structured repair plans beyond single-line replacements.
-- Report retention and cleanup controls.
 
 ### Medium term
 

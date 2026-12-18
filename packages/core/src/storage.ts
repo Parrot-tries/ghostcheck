@@ -548,6 +548,57 @@ export class GhostcheckStore {
     }));
   }
 
+  // ---------------------------------------------------------------- retention
+
+  /**
+   * Delete a terminal scan and its normalized rows (instructions, findings,
+   * snapshots, review audit). Active scans must be cancelled first so a
+   * worker never writes into a deleted row mid-flight.
+   */
+  deleteScan(scanId: string): "deleted" | "not_found" | "active" {
+    const row = this.db.prepare("SELECT status FROM scans WHERE id = ?").get(scanId) as { status?: string } | undefined;
+    if (!row?.status) return "not_found";
+    if (row.status === "queued" || row.status === "running") return "active";
+    const result = this.db.prepare("DELETE FROM scans WHERE id = ?").run(scanId);
+    return Number(result.changes) > 0 ? "deleted" : "not_found";
+  }
+
+  /**
+   * Per-repository retention: keep the newest `keep` terminal scans for each
+   * repository and return the older terminal scans selected for removal. When
+   * `dryRun` is true nothing is deleted. Queued/running scans are never counted
+   * or removed.
+   */
+  pruneScans(options: { keep: number; repoId?: string; dryRun?: boolean }): ScanRecord[] {
+    const keep = options.keep;
+    if (!Number.isInteger(keep) || keep < 0) throw new RangeError("keep must be a non-negative integer");
+    const params: string[] = [];
+    const repoFilter = options.repoId ? " AND s.repo_id = ?" : "";
+    if (options.repoId) params.push(options.repoId);
+    const rows = this.db
+      .prepare(
+        `SELECT s.*, r.name AS repo_name FROM scans s JOIN repos r ON r.id = s.repo_id
+         WHERE s.status IN ('completed', 'failed', 'cancelled')${repoFilter}
+         ORDER BY s.repo_id ASC, s.created_at DESC, s.id DESC`,
+      )
+      .all(...params) as Array<Record<string, unknown>>;
+    const perRepoCount = new Map<string, number>();
+    const obsolete: ScanRecord[] = [];
+    for (const row of rows) {
+      const repoId = String(row.repo_id);
+      const rank = perRepoCount.get(repoId) ?? 0;
+      perRepoCount.set(repoId, rank + 1);
+      if (rank >= keep) obsolete.push(this.mapScanRow(row));
+    }
+    if (!options.dryRun && obsolete.length > 0) {
+      this.execTransaction(() => {
+        const remove = this.db.prepare("DELETE FROM scans WHERE id = ? AND status IN ('completed', 'failed', 'cancelled')");
+        for (const scan of obsolete) remove.run(scan.id);
+      });
+    }
+    return obsolete;
+  }
+
   // ---------------------------------------------------------------- settings
 
   getSetting<T>(key: string, fallback: T): T {

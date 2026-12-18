@@ -8,6 +8,7 @@ All notable changes to GHOSTCHECK are recorded here. The format follows Keep a C
 
 - SARIF 2.1.0 export: `toSarif(report)` in `@ghostcheck/analyzer`, `ghostcheck sarif <report.json> [--out <file>]`, `GET /api/scans/{id}/report?format=sarif`, and a Download SARIF action on completed scans.
 - SARIF results map severity to level, preserve location/snippet/fingerprint, declare only referenced rules, emit fixes for automatic corrections, and surface limit warnings as invocation notifications.
+- Retention and cleanup: `GhostcheckStore.deleteScan()` and `pruneScans()`, `DELETE /api/scans/{scanId}`, `POST /api/maintenance/prune`, `ghostcheck cleanup --db <file> --keep <n> [--dry-run] [--repo <repoId>] [--json]`, and a Retention and cleanup panel on `/history`. Pruning keeps the newest terminal scans per repository and removes older terminal scans with their reports, snapshots, findings, and review audit rows; queued/running scans are never removed.
 
 ## [0.1.0] - 2026-12-16
 

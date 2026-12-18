@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -26,6 +27,7 @@ Usage:
   ghostcheck scan <path> [options]            Scan a repository directory
   ghostcheck compare <base.json> <target.json> [--json]
   ghostcheck sarif <report.json> [--out <file>]
+  ghostcheck cleanup --db <file> --keep <n> [--dry-run] [--repo <repoId>] [--json]
   ghostcheck explain <report.json> <findingId> [--json]
   ghostcheck config [path] [--config <file>] [--json]
   ghostcheck version
@@ -383,6 +385,68 @@ async function commandSarif(args: string[]): Promise<number> {
   return EXIT_OK;
 }
 
+async function commandCleanup(args: string[]): Promise<number> {
+  const parsed = parseArgs({
+    args,
+    allowPositionals: false,
+    options: {
+      db: { type: "string" },
+      keep: { type: "string" },
+      repo: { type: "string" },
+      "dry-run": { type: "boolean", default: false },
+      json: { type: "boolean", default: false },
+      help: { type: "boolean", default: false },
+    },
+  });
+  if (parsed.values.help) {
+    process.stdout.write(HELP);
+    return EXIT_OK;
+  }
+  if (!parsed.values.db) throw new UsageError("Usage: ghostcheck cleanup --db <file> --keep <n> [--dry-run] [--repo <repoId>] [--json]");
+  if (parsed.values.keep === undefined) throw new UsageError("--keep <n> is required for cleanup.");
+  if (!/^\d+$/.test(parsed.values.keep)) throw new UsageError("--keep must be a non-negative integer.");
+  const keep = Number(parsed.values.keep);
+  if (!Number.isSafeInteger(keep) || keep > 1_000_000) throw new UsageError("--keep must be an integer between 0 and 1000000.");
+  const dbPath = resolve(process.cwd(), parsed.values.db);
+  if (!existsSync(dbPath)) throw new Error(`Database '${dbPath}' does not exist.`);
+  const store = new GhostcheckStore(dbPath);
+  let selected;
+  try {
+    selected = store.pruneScans({ keep, dryRun: parsed.values["dry-run"], repoId: parsed.values.repo });
+  } finally {
+    store.close();
+  }
+  const dryRun = parsed.values["dry-run"];
+  const payload = {
+    db: dbPath,
+    keepPerRepo: keep,
+    dryRun,
+    deletedCount: dryRun ? 0 : selected.length,
+    matchedCount: selected.length,
+    scans: selected.map((scan) => ({
+      id: scan.id,
+      repoId: scan.repoId,
+      repoName: scan.repoName,
+      status: scan.status,
+      sourceType: scan.sourceType,
+      createdAt: scan.createdAt,
+      completedAt: scan.completedAt,
+    })),
+  };
+  if (parsed.values.json) {
+    process.stdout.write(JSON.stringify(payload, null, 2) + "\n");
+    return EXIT_OK;
+  }
+  const verb = dryRun ? "Would remove" : "Removed";
+  process.stdout.write(`GHOSTCHECK scan cleanup — keep ${keep} terminal scan(s) per repository${parsed.values.repo ? ` (repo ${parsed.values.repo})` : ""}\n`);
+  process.stdout.write(`Database: ${dbPath}\n${verb} ${selected.length} scan(s)${dryRun ? " (dry run; nothing deleted)" : ""}.\n`);
+  for (const scan of selected.slice(0, 50)) {
+    process.stdout.write(`  - ${scan.id}  ${scan.repoName}  [${scan.status}]  ${scan.createdAt}\n`);
+  }
+  if (selected.length > 50) process.stdout.write(`  ... ${selected.length - 50} more\n`);
+  return EXIT_OK;
+}
+
 async function commandExplain(args: string[], noColor: boolean): Promise<number> {
   const parsed = parseArgs({
     args,
@@ -461,6 +525,8 @@ export async function runCli(argv: string[]): Promise<number> {
         return await commandCompare(rest, noColor);
       case "sarif":
         return await commandSarif(rest);
+      case "cleanup":
+        return await commandCleanup(rest);
       case "explain":
         return await commandExplain(rest, noColor);
       case "config":
