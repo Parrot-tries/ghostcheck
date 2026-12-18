@@ -25,6 +25,7 @@
 - Browser test coverage for console/runtime errors on every primary page.
 - Additional instruction-format fixtures.
 - Hardening malformed ZIP and malformed instruction edge cases.
+- SARIF 2.1.0 report export through the analyzer, CLI, HTTP API and web UI.
 
 ## Planned
 
@@ -40,7 +41,6 @@
 
 - Optional semantic analysis: a provider interface, explicit opt-in, prompt-injection isolation, and a hard `not_run` fallback. No model output may become a finding without deterministic evidence.
 - Incremental rescans keyed by content hashes.
-- SARIF export for code-scanning dashboards.
 - Authenticated deployment profile with a documented reverse-proxy setup.
 - Graph filtering and path-based focus.
 

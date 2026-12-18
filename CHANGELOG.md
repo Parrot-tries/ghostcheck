@@ -4,7 +4,10 @@ All notable changes to GHOSTCHECK are recorded here. The format follows Keep a C
 
 ## [Unreleased]
 
-No unreleased changes yet.
+### Added
+
+- SARIF 2.1.0 export: `toSarif(report)` in `@ghostcheck/analyzer`, `ghostcheck sarif <report.json> [--out <file>]`, `GET /api/scans/{id}/report?format=sarif`, and a Download SARIF action on completed scans.
+- SARIF results map severity to level, preserve location/snippet/fingerprint, declare only referenced rules, emit fixes for automatic corrections, and surface limit warnings as invocation notifications.
 
 ## [0.1.0] - 2026-12-16
 

@@ -32,7 +32,7 @@ GHOSTCHECK makes that drift visible, with evidence, before an agent burns a sess
 | Review | Accept, reject, or reset each finding with a note and an audit trail |
 | Corrections | Unified patch export from accepted automatic corrections; never writes to the scanned tree |
 | History | Bounded local Git inspection for deleted/renamed components and stale docs |
-| Reports | Schema-versioned JSON, downloadable from the UI or CLI |
+| Reports | Schema-versioned JSON and SARIF 2.1.0, downloadable from the UI, CLI or API (the SARIF log carries rule metadata, automatic-correction fixes and stable finding fingerprints) |
 | Comparison | Finding sets between two scans: new, resolved, persisting |
 
 ## Screenshots
@@ -68,6 +68,7 @@ The first run creates `.ghostcheck/ghostcheck.db` (or `GHOSTCHECK_DATA_DIR`).
 npm run cli -- scan <path> [--json] [--out report.json] [--db ghostcheck.db]
 npm run cli -- scan <path> --fail-on warning        # CI gate, exit 2 on findings
 npm run cli -- compare before.json after.json --json
+npm run cli -- sarif report.json --out report.sarif
 npm run cli -- explain report.json <findingId>
 npm run cli -- config . --json
 npm run cli -- version
@@ -86,6 +87,7 @@ GET  /api/health
 POST /api/scans                    { "path": "C:\\work\\repo" }  or multipart ZIP
 GET  /api/scans/{id}
 GET  /api/scans/{id}/report?download=1
+GET  /api/scans/{id}/report?format=sarif&download=1
 GET  /api/scans/{id}/patch
 POST /api/scans/{id}/findings/{findingId}/review
 GET  /api/compare?base=…&target=…

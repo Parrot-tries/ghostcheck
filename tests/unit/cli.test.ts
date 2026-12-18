@@ -42,6 +42,7 @@ describe("ghostcheck CLI", () => {
     expect(help.status).toBe(0);
     expect(help.stdout).toContain("ghostcheck scan <path>");
     expect(help.stdout).toContain("ghostcheck compare <base.json> <target.json>");
+    expect(help.stdout).toContain("ghostcheck sarif <report.json>");
 
     const unknown = runCli(["frobnicate"]);
     expect(unknown.status).toBe(64);
@@ -139,6 +140,39 @@ describe("ghostcheck CLI", () => {
     const explicitPayload = JSON.parse(overridden.stdout) as { source: string; config: { maxFiles: number } };
     expect(explicitPayload.source).toBe(explicitConfig);
     expect(explicitPayload.config.maxFiles).toBe(17);
+  });
+
+  it("converts a saved report to SARIF on stdout or to a file", () => {
+    const dir = tempDir("cli-sarif");
+    const sample = copyFixture("sample-repo");
+    const reportPath = join(dir, "sample.json");
+    const scan = runCli(["scan", sample, "--json", "--quiet", "--no-git", "--out", reportPath]);
+    expect(scan.status, scan.stderr).toBe(0);
+    const report = JSON.parse(readFileSync(reportPath, "utf8")) as ScanReport;
+
+    const stdoutRun = runCli(["sarif", reportPath]);
+    expect(stdoutRun.status, stdoutRun.stderr).toBe(0);
+    const log = JSON.parse(stdoutRun.stdout) as {
+      version: string;
+      runs: Array<{ tool: { driver: { name: string } }; results: Array<{ ruleId: string; partialFingerprints: Record<string, string> }> }>;
+    };
+    expect(log.version).toBe("2.1.0");
+    expect(log.runs[0]?.tool.driver.name).toBe("GHOSTCHECK");
+    expect(log.runs[0]?.results).toHaveLength(report.findings.length);
+    expect(log.runs[0]?.results[0]?.partialFingerprints["ghostcheckFindingId/v1"]).toBe(report.findings[0]?.id);
+
+    const sarifPath = join(dir, "results.sarif");
+    const fileRun = runCli(["sarif", reportPath, "--out", sarifPath]);
+    expect(fileRun.status, fileRun.stderr).toBe(0);
+    expect(fileRun.stdout).toContain("SARIF report written to:");
+    expect(JSON.parse(readFileSync(sarifPath, "utf8"))).toEqual(log);
+
+    const missingArg = runCli(["sarif"]);
+    expect(missingArg.status).toBe(64);
+    expect(missingArg.stderr).toContain("Usage: ghostcheck sarif");
+    const badReport = join(dir, "bad.json");
+    writeFileSync(badReport, "{}");
+    expect(runCli(["sarif", badReport]).status).toBe(1);
   });
 
   it("explains a finding by id in text and JSON, and rejects unknown ids", () => {

@@ -16,6 +16,7 @@ node apps/cli/dist/index.js scan <path>
 | --- | --- |
 | `scan <path>` | Scan a repository directory |
 | `compare <base.json> <target.json>` | Compare two saved reports |
+| `sarif <report.json>` | Convert a saved report into a SARIF 2.1.0 log |
 | `explain <report.json> <findingId>` | Print full finding detail |
 | `config [path]` | Show the resolved configuration |
 | `version` | Print tool, schema, and Node versions |
@@ -90,6 +91,19 @@ npm run cli -- compare before.json after.json --json
 ```
 
 Always exits 0 when both reports load; errors exit 1.
+
+## `sarif`
+
+```
+ghostcheck sarif <report.json> [--out <file>]
+```
+
+Converts a saved `ScanReport` JSON file into a SARIF 2.1.0 log for code-scanning dashboards and CI uploaders. Without `--out` the SARIF JSON is printed to stdout; with `--out` it is written to the file and the path is printed. Only rules referenced by findings are declared under `runs[0].tool.driver.rules`. Each result maps severities to SARIF levels (`CRITICAL` -> `error`, `WARNING` -> `warning`, `NOTICE` -> `note`, `INFORMATION` -> `none`), carries the finding ID as `partialFingerprints["ghostcheckFindingId/v1"]`, preserves the instruction snippet and location, and emits a SARIF `fix` for available `replace-line` / `delete-line` corrections. Limit warnings appear as invocation notifications. Manual corrections stay in the result message and properties, without a machine-applied fix.
+
+```powershell
+npm run cli -- scan . --json --out scan.json
+npm run cli -- sarif scan.json --out ghostcheck.sarif
+```
 
 ## `explain`
 

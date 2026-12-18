@@ -12,7 +12,7 @@ import {
   loadConfigFile,
   resolveConfig,
 } from "@ghostcheck/core";
-import { TOOL_VERSION, compareReports, runScan } from "@ghostcheck/analyzer";
+import { TOOL_VERSION, compareReports, runScan, toSarif } from "@ghostcheck/analyzer";
 
 const EXIT_OK = 0;
 const EXIT_ERROR = 1;
@@ -25,6 +25,7 @@ const HELP = `ghostcheck ${TOOL_VERSION} — repository intelligence for AI-agen
 Usage:
   ghostcheck scan <path> [options]            Scan a repository directory
   ghostcheck compare <base.json> <target.json> [--json]
+  ghostcheck sarif <report.json> [--out <file>]
   ghostcheck explain <report.json> <findingId> [--json]
   ghostcheck config [path] [--config <file>] [--json]
   ghostcheck version
@@ -359,6 +360,29 @@ async function commandCompare(args: string[], noColor: boolean): Promise<number>
   return EXIT_OK;
 }
 
+async function commandSarif(args: string[]): Promise<number> {
+  const parsed = parseArgs({
+    args,
+    allowPositionals: true,
+    options: { out: { type: "string" }, help: { type: "boolean", default: false } },
+  });
+  if (parsed.values.help) {
+    process.stdout.write(HELP);
+    return EXIT_OK;
+  }
+  if (parsed.positionals.length !== 1) throw new UsageError("Usage: ghostcheck sarif <report.json> [--out <file>]");
+  const report = await readReportFile(parsed.positionals[0]!);
+  const body = JSON.stringify(toSarif(report), null, 2) + "\n";
+  if (parsed.values.out) {
+    const outPath = resolve(process.cwd(), parsed.values.out);
+    await writeFile(outPath, body, "utf8");
+    process.stdout.write(`SARIF report written to: ${outPath}\n`);
+    return EXIT_OK;
+  }
+  process.stdout.write(body);
+  return EXIT_OK;
+}
+
 async function commandExplain(args: string[], noColor: boolean): Promise<number> {
   const parsed = parseArgs({
     args,
@@ -435,6 +459,8 @@ export async function runCli(argv: string[]): Promise<number> {
         return await commandScan(rest, noColor);
       case "compare":
         return await commandCompare(rest, noColor);
+      case "sarif":
+        return await commandSarif(rest);
       case "explain":
         return await commandExplain(rest, noColor);
       case "config":

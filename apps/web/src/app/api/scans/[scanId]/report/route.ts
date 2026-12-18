@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { toSarif } from "@ghostcheck/analyzer";
 import { getStore } from "@/lib/server";
 
 export const runtime = "nodejs";
@@ -13,10 +14,17 @@ export async function GET(request: Request, context: { params: Promise<{ scanId:
   const report = store.getReport(scanId);
   if (!report) return NextResponse.json({ error: "Report data is unavailable." }, { status: 404 });
   const url = new URL(request.url);
-  const body = JSON.stringify(report, null, 2) + "\n";
-  const headers: Record<string, string> = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
+  const format = url.searchParams.get("format") ?? "json";
+  if (format !== "json" && format !== "sarif") {
+    return NextResponse.json({ error: `Unsupported report format '${format}'. Expected 'json' or 'sarif'.` }, { status: 400 });
+  }
+  const body = JSON.stringify(format === "sarif" ? toSarif(report) : report, null, 2) + "\n";
+  const headers: Record<string, string> = {
+    "Content-Type": format === "sarif" ? "application/sarif+json; charset=utf-8" : "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+  };
   if (url.searchParams.get("download") === "1") {
-    headers["Content-Disposition"] = `attachment; filename="ghostcheck-${scanId}.json"`;
+    headers["Content-Disposition"] = `attachment; filename="ghostcheck-${scanId}.${format === "sarif" ? "sarif" : "json"}"`;
   }
   return new NextResponse(body, { status: 200, headers });
 }

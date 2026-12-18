@@ -126,7 +126,7 @@ Does not include the full report; fetch that separately.
 
 ### `GET /api/scans/{scanId}/report`
 
-Complete `ScanReport` JSON. `?download=1` adds `Content-Disposition: attachment; filename="ghostcheck-<id>.json"`.
+Complete `ScanReport` JSON. `?download=1` adds `Content-Disposition: attachment; filename="ghostcheck-<id>.json"`. `?format=sarif` returns a SARIF 2.1.0 log with `Content-Type: application/sarif+json; charset=utf-8` and, with `?download=1`, filename `ghostcheck-<id>.sarif`. Any other `format` returns `400`.
 
 Report top level:
 

@@ -32,6 +32,9 @@ export default async function ScanOverviewPage({ params }: { params: Promise<{ s
                 <a href={`/api/scans/${scan.id}/report?download=1`} className="btn-ghost">
                   Download JSON report
                 </a>
+                <a href={`/api/scans/${scan.id}/report?format=sarif&download=1`} className="btn-ghost">
+                  Download SARIF
+                </a>
                 <Link href={`/scans/${scan.id}/findings`} className="btn-primary">
                   Review findings
                 </Link>
