@@ -1,6 +1,10 @@
 # GHOSTCHECK
 
 [![CI](https://github.com/Parrot-tries/ghostcheck/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Parrot-tries/ghostcheck/actions/workflows/ci.yml)
+[![Node.js 24+](https://img.shields.io/badge/Node.js-24%2B-339933)](https://nodejs.org)
+[![Next.js 15](https://img.shields.io/badge/Next.js-15-black)](https://nextjs.org)
+[![SQLite](https://img.shields.io/badge/SQLite-local-003b57)](https://sqlite.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **Repository intelligence for AI coding instructions.** GHOSTCHECK compares the instructions in `AGENTS.md`, `CLAUDE.md`, README files, and contributor docs against what actually exists in the repository: files, manifests, lockfiles, package managers, frameworks, scripts, environments, and Git history.
 
@@ -8,7 +12,14 @@ Every finding cites the instruction location, the repository evidence, a confide
 
 **Portfolio case study:** <https://parrot-tries.github.io/#project-ghostcheck>
 
+[Quick start](#quick-start) · [CLI](#cli) · [API](#api) · [Architecture](#architecture-summary) · [Verification](#verification) · [Docs](#documentation)
+
 ![GHOSTCHECK landing page](docs/screenshots/landing.png)
+
+## Contents
+
+- [Why](#why) · [What it does](#what-it-does) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [CLI](#cli) · [API](#api)
+- [Architecture summary](#architecture-summary) · [Verification](#verification) · [Scope](#scope) · [Limits](#limits) · [Documentation](#documentation) · [License](#license)
 
 ## Why
 
@@ -47,8 +58,9 @@ GHOSTCHECK makes that drift visible, with evidence, before an agent burns a sess
 
 Requirements: **Node.js 24+** (verified on Node 26.15.0) and npm 11+.
 
+Run from the repository root:
+
 ```powershell
-cd projects/ghostcheck
 npm ci
 npm run build
 npm run start:web
@@ -124,7 +136,9 @@ Verified on 2026-12-16 (Windows 11, Node 26.15.0):
 
 There are no benchmark claims and no synthetic repository data. `tests/fixtures/sample-repo` is a small checked-in repository designed to trigger the rules; `clean-repo` is designed to produce zero findings.
 
-## What it deliberately does not fake
+## Scope
+
+What GHOSTCHECK deliberately does not do in this build:
 
 - **No semantic/LLM analysis in this build.** `report.semantic` is always `{ "enabled": false, "status": "not_run", "reason": … }`.
 - **No GitHub API integration yet.** Repository sources are local paths and ZIP archives.
