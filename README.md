@@ -50,9 +50,9 @@ GHOSTCHECK makes that drift visible, with evidence, before an agent burns a sess
 
 ## Screenshots
 
-| Scan report | Findings dashboard |
-| --- | --- |
-| ![Scan report](docs/screenshots/scan-report.png) | ![Findings dashboard](docs/screenshots/findings.png) |
+| Scan report | Findings dashboard | Finding detail |
+| --- | --- | --- |
+| ![Scan report](docs/screenshots/scan-report.png) | ![Findings dashboard](docs/screenshots/findings.png) | ![Finding detail](docs/screenshots/finding-detail.png) |
 
 ## Quick start
 
@@ -126,7 +126,36 @@ Next.js web + API routes (3100)
 
 Scans run asynchronously inside the Node process; progress is persisted in SQLite and polled by the UI. Reports, findings, instruction snapshots, and review actions are stored together. Full detail: [ARCHITECTURE.md](ARCHITECTURE.md).
 
+### Repository layout
+
+```text
+apps/
+  web/          Next.js 15 dashboard and API routes (port 3100)
+  cli/          @ghostcheck/cli command tree
+packages/
+  analyzer/     ingestion, instruction extraction, Git history, rules, repository graph
+  core/         SQLite store, file walking, ignore rules, Git, ZIP, patches
+  shared/       types, rule catalog, zod schemas
+tests/
+  unit/         Vitest suites
+  e2e/          Playwright suites
+  fixtures/     sample-repo and clean-repo
+scripts/        capture_screenshots.mjs, make-bin.mjs
+docs/           API.md, CLI.md, DEPLOYMENT.md, screenshots/
+```
+
 ## Verification
+
+Run from the repository root:
+
+```powershell
+npm ci
+npm run build
+npm test
+npm run typecheck
+npx playwright install chromium
+npm run test:e2e
+```
 
 Verified on 2026-12-16 (Windows 11, Node 26.15.0):
 
