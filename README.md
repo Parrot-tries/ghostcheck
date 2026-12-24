@@ -197,9 +197,9 @@ Verified on 2026-12-24 (Windows 11, Node 26.15.0):
 
 - `npm run build` — **success** (packages, CLI, and all web routes).
 - `npm test` — **52 tests passed** across 8 files (~43 s).
-- `npm run test:e2e` — **8 Playwright tests** covering landing/health/security headers, local scan validation and completion, review + patch export, instruction explorer, graph, rescan/compare, configuration persistence/reset, ZIP scan with zero findings, and unknown-scan 404s (verified through GitHub Actions).
-- GitHub Actions `ci.yml` — build, 52 unit tests, `scripts/action-run.sh` fixture checks, and Playwright browser suite.
-- GitHub Pages `pages.yml` — deploys `site/` to <https://parrot-tries.github.io/ghostcheck/>.
+- `npm run test:e2e` — **8 Playwright tests** covering landing/health/security headers, local scan validation and completion, review + patch export, instruction explorer, graph, rescan/compare, configuration persistence/reset, ZIP scan with zero findings, and unknown-scan 404s (verified through GitHub Actions, [run 51625668436](https://github.com/Parrot-tries/ghostcheck/actions/runs/51625668436)).
+- GitHub Actions `ci.yml` — build, 52 unit tests, `scripts/action-run.sh` fixture checks, and Playwright browser suite ([run 51625668436](https://github.com/Parrot-tries/ghostcheck/actions/runs/51625668436)).
+- GitHub Pages `pages.yml` — deploys `site/` to <https://parrot-tries.github.io/ghostcheck/> ([run 51625668460](https://github.com/Parrot-tries/ghostcheck/actions/runs/51625668460)).
 - Docker image build and Compose run — **not verified locally**; Docker was unavailable in the authoring workspace and the files are packaged unbuilt there.
 
 There are no benchmark claims and no synthetic repository data. `tests/fixtures/sample-repo` is a small checked-in repository designed to trigger the rules; `clean-repo` is designed to produce zero findings.
