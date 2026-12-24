@@ -1,0 +1,22 @@
+services:
+  ghostcheck:
+    build:
+      context: .
+    image: ghostcheck:local
+    init: true
+    ports:
+      # Loopback only. GHOSTCHECK has no authentication; use an authenticating
+      # reverse proxy for shared access instead of publishing this port publicly.
+      - "127.0.0.1:3100:3100"
+    environment:
+      GHOSTCHECK_DATA_DIR: /data
+    volumes:
+      - ghostcheck-data:/data
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  ghostcheck-data:

@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GHOSTCHECK — Repository intelligence for AI coding instructions</title>
+  <meta name="description" content="GHOSTCHECK checks whether AGENTS.md, CLAUDE.md, README and contributor instructions still match the repository. Deterministic rules, evidence-backed findings, JSON and SARIF reports, local-first.">
+  <meta name="theme-color" content="#07090f">
+  <meta property="og:title" content="GHOSTCHECK — Your AI deserves accurate instructions">
+  <meta property="og:description" content="Find instruction drift before an AI coding agent follows the wrong map. Deterministic, read-only, local-first.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://parrot-tries.github.io/ghostcheck/">
+  <meta property="og:image" content="https://parrot-tries.github.io/ghostcheck/assets/landing.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="GHOSTCHECK home">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>GHOSTCHECK</span>
+      </a>
+      <nav aria-label="Main">
+        <ul class="nav-links" id="nav-links">
+          <li><a href="#why">Why</a></li>
+          <li><a href="#checks">What it checks</a></li>
+          <li><a href="#screens">Screenshots</a></li>
+          <li><a href="#quickstart">Quick start</a></li>
+          <li><a href="#plans">Plans</a></li>
+          <li><a href="#docs">Docs</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-ghost btn-sm btn-label-hide" href="https://github.com/Parrot-tries/ghostcheck" rel="noopener">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          <span class="btn-label">GitHub</span>
+        </a>
+        <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-links">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2.5 5h13M2.5 9h13M2.5 13h13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="wrap">
+        <div class="hero-copy">
+          <p class="badge"><span class="badge-dot" aria-hidden="true"></span> Open-source repository intelligence · MIT</p>
+          <h1>Your AI deserves <span class="accent">accurate instructions.</span></h1>
+          <p class="lede">GHOSTCHECK compares the instructions in <code>AGENTS.md</code>, <code>CLAUDE.md</code>, README files and contributor docs against what actually exists in your repository: files, manifests, lockfiles, frameworks, scripts and Git history.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#quickstart">Run it locally</a>
+            <a class="btn btn-ghost" href="#plans">Plans &amp; support</a>
+            <a class="btn btn-quiet" href="#screens">See the workspace</a>
+          </div>
+          <dl class="hero-metrics">
+            <div><dt>Rules</dt><dd>10 rules</dd></div>
+            <div><dt>Reports</dt><dd>JSON + SARIF</dd></div>
+            <div><dt>Analysis</dt><dd>Read-only</dd></div>
+            <div><dt>Storage</dt><dd>Local SQLite</dd></div>
+          </dl>
+        </div>
+        <div class="hero-visual">
+          <div class="browser">
+            <div class="browser-bar" aria-hidden="true">
+              <span class="browser-dots"><i></i><i></i><i></i></span>
+              <span class="browser-url">127.0.0.1:3100</span>
+              <span class="browser-tag">local</span>
+            </div>
+            <button class="shot-open" type="button" data-lightbox-src="assets/landing.png" data-lightbox-caption="GHOSTCHECK landing page inside the local Next.js workspace." aria-label="Open larger preview: GHOSTCHECK landing page">
+              <img src="assets/landing.png" width="1360" height="900" alt="GHOSTCHECK landing page with the headline Your AI deserves accurate instructions and a findings preview from the sample repository.">
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Principle strip -->
+    <section class="strip" aria-label="Product principles">
+      <div class="wrap strip-grid">
+        <div class="strip-item"><strong>Deterministic</strong><span>Rule-based checks. No model decides whether a claim is true.</span></div>
+        <div class="strip-item"><strong>Read-only</strong><span>Repository files are parsed as untrusted text. Scripts never run.</span></div>
+        <div class="strip-item"><strong>Local-first</strong><span>SQLite on your machine. No account, no upload to a service.</span></div>
+        <div class="strip-item"><strong>CI-ready</strong><span>Stable exit codes, JSON reports and a GitHub Action wrapper.</span></div>
+      </div>
+    </section>
+
+    <!-- Why -->
+    <section class="section" id="why">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">The drift problem</p>
+          <h2>Documentation drifts silently. The agent follows it anyway.</h2>
+          <p class="section-intro">AI coding agents now follow repository instructions for builds, tests, paths, package managers and conventions. When those instructions drift, the agent confidently does the wrong thing.</p>
+        </div>
+        <div class="grid grid-3 drift-grid">
+          <article class="card">
+            <span class="card-num">01</span>
+            <h3>The docs say pnpm. The lockfile says npm.</h3>
+            <p>Package-manager guidance conflicts with the files the repository actually ships, and every command the agent runs starts from the wrong tool.</p>
+          </article>
+          <article class="card">
+            <span class="card-num">02</span>
+            <h3>A documented script was deleted three releases ago.</h3>
+            <p>Instruction files still describe a component or command that no longer exists in manifests or in the current tree.</p>
+          </article>
+          <article class="card">
+            <span class="card-num">03</span>
+            <h3>Two instruction files disagree about formatting.</h3>
+            <p>One file requires spaces, another requires tabs. An automated agent cannot satisfy both, and nobody notices until output breaks.</p>
+          </article>
+          <article class="card">
+            <span class="card-num">04</span>
+            <h3>The README requires Node 20. <code>engines</code> requires Node 24.</h3>
+            <p>Runtime requirements in prose and in manifests point at different versions, so setup instructions fail on the first try.</p>
+          </article>
+          <article class="card">
+            <span class="card-num">05</span>
+            <h3>A framework is documented but absent from dependencies.</h3>
+            <p>Architecture notes describe tooling the repository no longer depends on, steering edits and test commands in the wrong direction.</p>
+          </article>
+          <article class="card card-accent">
+            <span class="card-num">GHOSTCHECK</span>
+            <h3>Make the drift visible, with evidence.</h3>
+            <p>Every finding cites the instruction location, repository evidence, confidence basis and a concrete suggested correction, before an agent burns a session on it.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- What it checks -->
+    <section class="section section-alt" id="checks">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">What it checks</p>
+          <h2>Four layers, one question: is this instruction still true?</h2>
+          <p class="section-intro">GHOSTCHECK turns documentation drift into reviewable findings. It parses instructions, inspects the snapshot, checks ten deterministic rules and keeps every claim traceable.</p>
+        </div>
+        <div class="grid grid-2 feature-grid">
+          <article class="card">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M4 2.5h7l3 3v10H4a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10.5 2.5v3.5H14M6 9h6M6 11.5h4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </span>
+            <h3>Instruction discovery and extraction</h3>
+            <p>Reads AGENTS.md, CLAUDE.md, GEMINI.md, .cursorrules, .windsurfrules, .clinerules, Copilot instructions, Cursor rules, CONTRIBUTING, root READMEs and docs. Extracts commands, builds, tests, paths, frameworks, package managers, dependencies, architecture, environment requirements and conventions, each with line ranges.</p>
+          </article>
+          <article class="card">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2.5" y="3" width="13" height="12" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 7h13M6.5 7v8" stroke="currentColor" stroke-width="1.4"/></svg>
+            </span>
+            <h3>Repository facts, not guesses</h3>
+            <p>Collects ecosystems, manifests, lockfiles, dependencies, scripts, package managers, frameworks, build tools, source directories, environment requirements and bounded Git history from the local snapshot or an uploaded ZIP archive.</p>
+          </article>
+          <article class="card">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2.2 15 5v4.2c0 3.3-2.4 5.6-6 6.6-3.6-1-6-3.3-6-6.6V5l6-2.8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="m6.4 9.2 1.8 1.8 3.4-3.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <h3>Ten deterministic rules</h3>
+            <p>Checks paths, configs, commands, package managers, frameworks, duplicate instructions, contradictions, outdated documentation, environment requirements and removed components. No model decides whether a claim is true.</p>
+          </article>
+          <article class="card">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="8" cy="8" r="5.2" stroke="currentColor" stroke-width="1.4"/><path d="m12 12 3.4 3.4M6 8h4M8 6v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </span>
+            <h3>Evidence on every finding</h3>
+            <p>Each finding carries the documented instruction and line, an explanation, repository evidence, a confidence basis and a suggested correction. Accept, reject or reset findings with a note and an append-only audit trail.</p>
+          </article>
+          <article class="card">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M4 3h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.4"/><path d="M6.5 7h5M6.5 9.5h5M6.5 12h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </span>
+            <h3>Corrections and comparison</h3>
+            <p>Accepted findings with automatic corrections become a downloadable unified patch. The scan never writes to the repository. Rescan and compare finding sets to see what is new, resolved or persisting.</p>
+          </article>
+          <article class="card">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M6 4.5 2.5 9 6 13.5M12 4.5 15.5 9 12 13.5M10.2 3.5l-2.4 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <h3>Reports for people and pipelines</h3>
+            <p>Schema-versioned JSON, SARIF 2.1.0 with referenced rules and automatic-correction fixes, printable detail in the web workspace, stable CLI exit codes and per-repository retention and cleanup.</p>
+          </article>
+        </div>
+
+        <div class="rules-panel">
+          <div>
+            <p class="eyebrow">Rule catalog</p>
+            <h3>The ten rules in this build</h3>
+            <p>Every result is a deterministic, reviewable candidate backed by the scanned snapshot.</p>
+          </div>
+          <div class="chips">
+            <span class="chip"><code>path-missing</code></span>
+            <span class="chip"><code>missing-config</code></span>
+            <span class="chip"><code>command-tooling-mismatch</code></span>
+            <span class="chip"><code>package-manager-mismatch</code></span>
+            <span class="chip"><code>framework-mismatch</code></span>
+            <span class="chip"><code>duplicate-instruction</code></span>
+            <span class="chip"><code>contradictory-requirement</code></span>
+            <span class="chip"><code>outdated-documentation</code></span>
+            <span class="chip"><code>environment-mismatch</code></span>
+            <span class="chip"><code>removed-component</code></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section" id="workflow">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">How it works</p>
+          <h2>From repository snapshot to reviewable patch</h2>
+        </div>
+        <div class="grid grid-3">
+          <article class="card step-card">
+            <span class="step-num">01</span>
+            <h3>Point it at a repository</h3>
+            <p>Use a local directory or upload a ZIP. The workspace stores a snapshot so results stay reproducible.</p>
+            <pre class="code"><code>npm run cli -- scan ./your-repo \
+  --out before.json</code></pre>
+          </article>
+          <article class="card step-card">
+            <span class="step-num">02</span>
+            <h3>Read the evidence</h3>
+            <p>Filter findings by severity and rule, open the instruction explorer, and follow each claim back to a file and line.</p>
+            <pre class="code"><code>npm run cli -- explain before.json \
+  finding-abc123</code></pre>
+          </article>
+          <article class="card step-card">
+            <span class="step-num">03</span>
+            <h3>Ship the correction</h3>
+            <p>Accept reviewable fixes, export a unified patch, and gate CI on the severity you choose.</p>
+            <pre class="code"><code>npm run cli -- scan . \
+  --fail-on warning --out after.json</code></pre>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screenshots -->
+    <section class="section section-alt" id="screens">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">The workspace</p>
+          <h2>Built for reading evidence, not vibes</h2>
+          <p class="section-intro">These are real captures from the bundled sample repository. Select any image to open a larger preview.</p>
+        </div>
+        <div class="gallery">
+          <figure class="shot shot-wide">
+            <button class="shot-open" type="button" data-lightbox-src="assets/landing.png" data-lightbox-caption="Landing page: headline, sample findings preview and product principles." aria-label="Open larger preview: landing page">
+              <img src="assets/landing.png" width="1360" height="900" loading="lazy" alt="GHOSTCHECK landing page with headline Your AI deserves accurate instructions and sample findings from the bundled repository.">
+            </button>
+            <figcaption><strong>Landing page</strong><span>What the product does and a preview of real findings from the sample repository.</span></figcaption>
+          </figure>
+          <figure class="shot shot-wide">
+            <button class="shot-open" type="button" data-lightbox-src="assets/scan-report.png" data-lightbox-caption="Scan overview: files scanned, extracted instructions, findings by severity and pipeline step timings for sample-repo." aria-label="Open larger preview: scan overview">
+              <img src="assets/scan-report.png" width="1360" height="900" loading="lazy" alt="Scan overview page showing 8 files scanned, 22 instructions extracted, 14 findings by severity and pipeline step timings for sample-repo.">
+            </button>
+            <figcaption><strong>Scan overview</strong><span>Files, instructions, findings by severity and the pipeline stages that ran.</span></figcaption>
+          </figure>
+          <figure class="shot shot-wide">
+            <button class="shot-open" type="button" data-lightbox-src="assets/findings.png" data-lightbox-caption="Findings dashboard: severity, rule, location, confidence and review state for every claim." aria-label="Open larger preview: findings dashboard">
+              <img src="assets/findings.png" width="1360" height="900" loading="lazy" alt="Findings dashboard listing GHOSTCHECK findings with severity badges, rule names, file locations, confidence and review state.">
+            </button>
+            <figcaption><strong>Findings dashboard</strong><span>Severity, rule, location, confidence and review state for every claim.</span></figcaption>
+          </figure>
+          <figure class="shot shot-wide">
+            <button class="shot-open" type="button" data-lightbox-src="assets/finding-detail.png" data-lightbox-caption="Finding detail: documented instruction, explanation, confidence basis, evidence and review controls." aria-label="Open larger preview: finding detail">
+              <img src="assets/finding-detail.png" width="1360" height="900" loading="lazy" alt="Finding detail page for a contradictory documented requirements finding, with the instruction quote, confidence basis, evidence and accept or reject review controls.">
+            </button>
+            <figcaption><strong>Finding detail</strong><span>Documented instruction, explanation, confidence basis, evidence and review controls.</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick start -->
+    <section class="section" id="quickstart">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Quick start</p>
+          <h2>Run the whole product locally.</h2>
+          <p class="section-intro">Requirements: Node.js 24+ and npm 11+. No database server, queue service, cloud account or API key is needed.</p>
+        </div>
+        <div class="quick-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span>terminal · local workspace</span>
+              <button class="copy-btn" type="button" data-copy-target="quick-code" aria-label="Copy quick start commands"><span class="copy-label">Copy</span></button>
+            </div>
+<pre id="quick-code"><span class="c"># 1. Install dependencies and build packages + web app</span>
+npm ci
+npm run build
+
+<span class="c"># 2. Start the local dashboard and API</span>
+npm run start:web
+
+<span class="c"># 3. Open http://127.0.0.1:3100, then scan a path or ZIP</span>
+<span class="c">#    Data defaults to ./.ghostcheck/ghostcheck.db</span>
+<span class="c">#    Set GHOSTCHECK_DATA_DIR to keep state elsewhere</span></pre>
+          </div>
+          <div class="quick-side">
+            <article class="card">
+              <h3>CLI and CI gate</h3>
+              <p>The CLI shares the analyzer and produces the same report. Gate a pipeline on the severity you choose.</p>
+              <div class="code-card mini">
+                <div class="code-head">
+                  <span>terminal · cli</span>
+                  <button class="copy-btn" type="button" data-copy-target="cli-code" aria-label="Copy CLI commands"><span class="copy-label">Copy</span></button>
+                </div>
+<pre id="cli-code">npm run cli -- scan ./your-repo --fail-on warning --out report.json
+npm run cli -- sarif report.json --out ghostcheck.sarif
+npm run cli -- compare before.json after.json --json
+npm run cli -- cleanup --db ghostcheck.db --keep 20 --dry-run</pre>
+              </div>
+              <p class="fine">Exit codes: <code>0</code> clean, <code>1</code> error, <code>2</code> findings at or above threshold, <code>64</code> usage, <code>130</code> interrupted.</p>
+            </article>
+            <article class="card">
+              <h3>GitHub Action wrapper</h3>
+              <p>Build GHOSTCHECK once, scan the checked-out repository and keep the JSON report as an artifact.</p>
+              <div class="code-card mini">
+                <div class="code-head">
+                  <span>.github/workflows/ghostcheck.yml</span>
+                  <button class="copy-btn" type="button" data-copy-target="action-code" aria-label="Copy GitHub Action example"><span class="copy-label">Copy</span></button>
+                </div>
+<pre id="action-code"><span class="b">jobs</span>:
+  <span class="b">instructions</span>:
+    <span class="b">runs-on</span>: ubuntu-latest
+    <span class="b">steps</span>:
+      - <span class="b">uses</span>: actions/checkout@v5
+      - <span class="b">uses</span>: Parrot-tries/ghostcheck@main
+        <span class="b">with</span>:
+          <span class="b">path</span>: .
+          <span class="b">fail-on</span>: warning
+          <span class="b">out</span>: ghostcheck-report.json
+          <span class="b">sarif</span>: ghostcheck.sarif
+      - <span class="b">uses</span>: actions/upload-artifact@v4
+        <span class="b">if</span>: always()
+        <span class="b">with</span>:
+          <span class="b">name</span>: ghostcheck-report
+          <span class="b">path</span>: |
+            ghostcheck-report.json
+            ghostcheck.sarif</pre>
+              </div>
+            </article>
+          </div>
+        </div>
+        <div class="deploy-strip">
+          <div>
+            <p class="eyebrow">Containers &amp; private hosting</p>
+            <h3>Run it on your own host, bound to loopback.</h3>
+            <p>The repository includes a <code>Dockerfile</code> and <code>docker-compose.yml</code>. The Compose file publishes the dashboard on <code>127.0.0.1:3100</code> only. GHOSTCHECK has no authentication, so shared access belongs behind an authenticating reverse proxy. See <a href="https://github.com/Parrot-tries/ghostcheck/blob/main/docs/DEPLOYMENT.md" rel="noopener">docs/DEPLOYMENT.md</a> for the proxy profile and data layout.</p>
+          </div>
+          <pre class="code"><code>docker compose up -d --build
+# data persists in the ghostcheck-data volume at /data</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Plans -->
+    <section class="section section-alt" id="plans">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Plans &amp; support</p>
+          <h2>Free to run. Expert help when instruction drift matters.</h2>
+          <p class="section-intro">GHOSTCHECK is MIT-licensed, so the source is yours to run and modify. Paid plans cover private deployment, CI wiring and ongoing maintainer support for teams that want it working without spending a sprint on setup.</p>
+        </div>
+        <div class="plan-grid">
+          <article class="plan">
+            <div class="plan-head">
+              <p class="plan-name">Community</p>
+              <p class="plan-price">$0</p>
+              <p class="plan-meta">Open source · MIT · self-hosted</p>
+            </div>
+            <ul class="plan-list">
+              <li>Full dashboard, JSON API, CLI and analyzer source</li>
+              <li>All 10 deterministic rules and confidence basis</li>
+              <li>JSON and SARIF 2.1.0 reports, patch export and scan comparison</li>
+              <li>Review audit trail, retention and cleanup</li>
+              <li>Docker packaging, docs, fixtures and public issue tracker</li>
+            </ul>
+            <div class="plan-action">
+              <a class="btn btn-ghost" href="https://github.com/Parrot-tries/ghostcheck" rel="noopener">Get the source</a>
+            </div>
+          </article>
+
+          <article class="plan plan-featured">
+            <div class="plan-head">
+              <p class="plan-name">Commercial setup <span class="plan-tag">Deploy + handover</span></p>
+              <p class="plan-price">$490 <span>one-time</span></p>
+              <p class="plan-meta">For one team and one private deployment</p>
+            </div>
+            <ul class="plan-list">
+              <li>Build and deploy on your workstation, private server or CI runner</li>
+              <li>Data directory, loopback or authenticated-proxy access, backup and retention setup</li>
+              <li>GitHub Action wired into one repository and verified on your code</li>
+              <li>Two real repositories scanned with a findings walkthrough</li>
+              <li>Written handover runbook and 30 days of email support</li>
+            </ul>
+            <div class="plan-action">
+              <a class="btn btn-primary" href="mailto:sugatbhattarai15@gmail.com?subject=GHOSTCHECK%20commercial%20setup">Start a setup</a>
+            </div>
+          </article>
+
+          <article class="plan">
+            <div class="plan-head">
+              <p class="plan-name">Maintainer support</p>
+              <p class="plan-price">$99 <span>/ month</span></p>
+              <p class="plan-meta">For teams already running GHOSTCHECK</p>
+            </div>
+            <ul class="plan-list">
+              <li>Priority email replies within two business days</li>
+              <li>Dependency and runtime upgrade reviews before you apply them</li>
+              <li>Triage of up to two scan reports per month</li>
+              <li>One configuration or rule-tuning review per month</li>
+              <li>Cancel any month; invoiced by email</li>
+            </ul>
+            <div class="plan-action">
+              <a class="btn btn-ghost" href="mailto:sugatbhattarai15@gmail.com?subject=GHOSTCHECK%20maintainer%20support">Ask about support</a>
+            </div>
+          </article>
+        </div>
+        <p class="plan-note">Prices are in USD. The source stays MIT under every plan; paid work does not add license gates, seat checks or telemetry. GHOSTCHECK is a local-first tool, not a hosted multi-tenant service. Plans are invoiced by email; this site does not take card payments and cloud or host bills are separate. Scope, exclusions and current verification status are in <a href="https://github.com/Parrot-tries/ghostcheck/blob/main/COMMERCIAL.md" rel="noopener">COMMERCIAL.md</a>.</p>
+      </div>
+    </section>
+
+    <!-- Verification -->
+    <section class="section" id="verification">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Verification</p>
+          <h2>Checked locally and on GitHub Actions.</h2>
+          <p class="section-intro">Every row below reflects the public repository. Where something was not verified, it says so.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Check</th><th scope="col">Result</th></tr></thead>
+            <tbody>
+              <tr><td>Production build (packages, CLI and web app)</td><td><span class="ok">Passed</span></td></tr>
+              <tr><td>Unit and integration tests (Vitest)</td><td><span class="ok">Passed</span> — 52 tests across 8 files</td></tr>
+              <tr><td>Browser suite (Playwright, Chromium)</td><td><span class="ok">Passed</span> — 8 tests</td></tr>
+              <tr><td>GitHub Actions CI workflow</td><td><span class="ok">Passed</span> — <a href="https://github.com/Parrot-tries/ghostcheck/actions/workflows/ci.yml" rel="noopener">view workflow</a></td></tr>
+              <tr><td>GitHub Pages landing page workflow</td><td><span class="ok">Passed</span> — <a href="https://github.com/Parrot-tries/ghostcheck/actions/workflows/pages.yml" rel="noopener">view workflow</a></td></tr>
+              <tr><td>Docker image build and Compose run</td><td><span class="warn">Not verified locally</span> — Docker is unavailable in the authoring workspace; configuration is packaged but unbuilt there</td></tr>
+              <tr><td>Hosted multi-user service</td><td><span class="warn">Not offered</span> — single-user local service; run locally or on your own host</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Limits -->
+    <section class="section section-alt" id="limits">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Scope &amp; limits</p>
+          <h2>Honest about what this build does not do.</h2>
+          <p class="section-intro">Read these before you buy a plan or wire GHOSTCHECK into a pipeline.</p>
+        </div>
+        <div class="grid grid-2 limit-grid">
+          <article class="card"><h3>No semantic or LLM analysis</h3><p><code>report.semantic</code> is always <code>not_run</code>. No model call exists in this build; findings come from deterministic rules over the scanned snapshot.</p></article>
+          <article class="card"><h3>No GitHub API integration yet</h3><p>Sources are local directories and ZIP archives. No OAuth flow, remote clone or webhook exists; the GitHub Action scans a checkout locally.</p></article>
+          <article class="card"><h3>No automatic file modification</h3><p>Patch export is a unified diff against scan-time snapshots. GHOSTCHECK never writes to the scanned repository; you review and apply the patch.</p></article>
+          <article class="card"><h3>No authentication</h3><p>Single-user local service with no accounts, roles or tenant isolation. Keep it on loopback or behind an authenticating proxy. Do not expose the raw port publicly.</p></article>
+          <article class="card"><h3>Heuristic parsing</h3><p>Instruction extraction is English-centric and rules can produce false positives or negatives. Every finding carries evidence and a confidence basis, not a guarantee.</p></article>
+          <article class="card"><h3>Bounded ingestion</h3><p>Defaults are 5,000 files, 25 MiB total, 1 MiB per file and 30 seconds; Git history is limited to 200 commits. Truncation is recorded in the report.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Docs -->
+    <section class="section" id="docs">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Documentation</p>
+          <h2>Written from the implementation.</h2>
+          <p class="section-intro">Setup, API, CLI, architecture, deployment, security and known limits. Anything not implemented is listed as a limitation rather than described as working.</p>
+        </div>
+        <div class="doc-grid">
+          <a class="doc-link" href="https://github.com/Parrot-tries/ghostcheck/blob/main/README.md" rel="noopener"><strong>README</strong><span>Overview, quick start, commands and verification</span></a>
+          <a class="doc-link" href="https://github.com/Parrot-tries/ghostcheck/blob/main/ARCHITECTURE.md" rel="noopener"><strong>Architecture</strong><span>Pipeline, rules, storage, boundaries and trade-offs</span></a>
+          <a class="doc-link" href="https://github.com/Parrot-tries/ghostcheck/blob/main/docs/CLI.md" rel="noopener"><strong>CLI reference</strong><span>Commands, flags, exit codes and configuration file</span></a>
+          <a class="doc-link" href="https://github.com/Parrot-tries/ghostcheck/blob/main/docs/API.md" rel="noopener"><strong>API reference</strong><span>Endpoints, payloads, status codes and examples</span></a>
+          <a class="doc-link" href="https://github.com/Parrot-tries/ghostcheck/blob/main/docs/DEPLOYMENT.md" rel="noopener"><strong>Deployment</strong><span>Local run, Docker, proxy profile, operations and limits</span></a>
+          <a class="doc-link" href="https://github.com/Parrot-tries/ghostcheck/blob/main/docs/CI.md" rel="noopener"><strong>CI &amp; GitHub Action</strong><span>Workflow wrapper, inputs, outputs and report artifacts</span></a>
+          <a class="doc-link" href="https://github.com/Parrot-tries/ghostcheck/blob/main/SECURITY.md" rel="noopener"><strong>Security</strong><span>Controls, trust boundaries and known limitations</span></a>
+          <a class="doc-link" href="https://github.com/Parrot-tries/ghostcheck/blob/main/COMMERCIAL.md" rel="noopener"><strong>Commercial</strong><span>Plan scope, exclusions, terms and how to start</span></a>
+          <a class="doc-link" href="https://github.com/Parrot-tries/ghostcheck/blob/main/ROADMAP.md" rel="noopener"><strong>Roadmap</strong><span>Completed work, next milestones and release criteria</span></a>
+          <a class="doc-link" href="https://github.com/Parrot-tries/ghostcheck/blob/main/PRIOR_ART.md" rel="noopener"><strong>Prior art</strong><span>Overlapping standards and honest differentiation</span></a>
+          <a class="doc-link" href="https://github.com/Parrot-tries/ghostcheck/blob/main/CHANGELOG.md" rel="noopener"><strong>Changelog</strong><span>Release history and unreleased changes</span></a>
+          <a class="doc-link" href="https://github.com/Parrot-tries/ghostcheck/blob/main/CONTRIBUTING.md" rel="noopener"><strong>Contributing</strong><span>Setup, test conventions and pull request process</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section section-alt" id="get-started">
+      <div class="wrap">
+        <div class="cta">
+          <div>
+            <p class="eyebrow">Open source · MIT license</p>
+            <h2>Point it at a repository.</h2>
+            <p>Runs locally, needs no account, and produces the same report every time. Inspect the source, run the tests, then scan your own checkout.</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://github.com/Parrot-tries/ghostcheck" rel="noopener">Open the repository</a>
+            <a class="btn btn-ghost" href="#quickstart">Quick start</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-row">
+        <span>© <span id="year">2026</span> GHOSTCHECK · MIT License</span>
+        <ul class="footer-links">
+          <li><a href="https://github.com/Parrot-tries/ghostcheck" rel="noopener">GitHub</a></li>
+          <li><a href="https://github.com/Parrot-tries/ghostcheck/blob/main/README.md" rel="noopener">README</a></li>
+          <li><a href="https://github.com/Parrot-tries/ghostcheck/blob/main/COMMERCIAL.md" rel="noopener">Commercial</a></li>
+          <li><a href="https://github.com/Parrot-tries/ghostcheck/blob/main/docs/DEPLOYMENT.md" rel="noopener">Deployment</a></li>
+          <li><a href="https://github.com/Parrot-tries/ghostcheck/blob/main/SECURITY.md" rel="noopener">Security</a></li>
+          <li><a href="https://github.com/Parrot-tries/ghostcheck/blob/main/LICENSE" rel="noopener">License</a></li>
+        </ul>
+      </div>
+      <p class="footer-note">This is a static product page hosted on GitHub Pages. GHOSTCHECK itself runs on your machine or host; it is not hosted here. Every screenshot comes from the bundled sample repository.</p>
+    </div>
+  </footer>
+
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lightboxCaption">
+    <button class="lightbox-close" type="button" aria-label="Close preview">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+    <figure class="lightbox-figure">
+      <div class="lightbox-scroll" id="lightboxScroll">
+        <img class="lightbox-img" id="lightboxImg" src="assets/landing.png" width="1360" height="900" alt="">
+      </div>
+      <figcaption class="lightbox-caption" id="lightboxCaption"></figcaption>
+      <p class="lightbox-hint" id="lightboxHint">Click the image to zoom</p>
+    </figure>
+  </dialog>
+
+  <script src="main.js" defer></script>
+</body>
+</html>

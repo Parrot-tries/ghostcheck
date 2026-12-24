@@ -1,0 +1,93 @@
+name: GHOSTCHECK
+description: Scan the checked-out repository for AI-instruction drift and write a JSON report. Deterministic, read-only analysis.
+author: Sugat Bhattarai
+branding:
+  icon: check-circle
+  color: purple
+
+inputs:
+  path:
+    description: Repository directory to scan, relative to the caller workspace or absolute on the runner.
+    required: false
+    default: '.'
+  fail-on:
+    description: Exit 2 when a finding at or above this severity exists (critical, warning, notice, information, never).
+    required: false
+    default: 'warning'
+  out:
+    description: Path for the JSON report. Defaults to $RUNNER_TEMP/ghostcheck-report.json.
+    required: false
+    default: ''
+  sarif:
+    description: Optional path for a SARIF 2.1.0 export generated from the JSON report.
+    required: false
+    default: ''
+  config:
+    description: Optional JSON config file merged over repository config.
+    required: false
+    default: ''
+  db:
+    description: Optional SQLite database file to persist the scan.
+    required: false
+    default: ''
+  no-git:
+    description: Set to true to skip local Git history inspection.
+    required: false
+    default: 'false'
+  max-files:
+    description: Optional file-count ceiling (1-50000).
+    required: false
+    default: ''
+  max-duration-ms:
+    description: Optional scan time budget in milliseconds (100-600000).
+    required: false
+    default: ''
+  extra-args:
+    description: Additional whitespace-separated CLI flags appended to the scan command.
+    required: false
+    default: ''
+
+outputs:
+  report:
+    description: Path to the written JSON report.
+    value: ${{ steps.scan.outputs.report }}
+  sarif:
+    description: Path to the written SARIF 2.1.0 log when the sarif input is set.
+    value: ${{ steps.scan.outputs.sarif }}
+  exit-code:
+    description: CLI exit code (0 clean, 2 findings at or above fail-on, 1 error, 64 usage).
+    value: ${{ steps.scan.outputs.exit-code }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js 24
+      uses: actions/setup-node@v5
+      with:
+        node-version: '24'
+        cache: npm
+        cache-dependency-path: ${{ github.action_path }}/package-lock.json
+
+    - name: Build GHOSTCHECK
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci --no-audit --no-fund
+        npm run build
+
+    - name: Scan repository
+      id: scan
+      shell: bash
+      env:
+        GITHUB_ACTION_PATH: ${{ github.action_path }}
+        GHOSTCHECK_INPUT_PATH: ${{ inputs.path }}
+        GHOSTCHECK_INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        GHOSTCHECK_INPUT_OUT: ${{ inputs.out }}
+        GHOSTCHECK_INPUT_SARIF: ${{ inputs.sarif }}
+        GHOSTCHECK_INPUT_CONFIG: ${{ inputs.config }}
+        GHOSTCHECK_INPUT_DB: ${{ inputs.db }}
+        GHOSTCHECK_INPUT_NO_GIT: ${{ inputs.no-git }}
+        GHOSTCHECK_INPUT_MAX_FILES: ${{ inputs.max-files }}
+        GHOSTCHECK_INPUT_MAX_DURATION_MS: ${{ inputs.max-duration-ms }}
+        GHOSTCHECK_INPUT_EXTRA_ARGS: ${{ inputs.extra-args }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/action-run.sh"

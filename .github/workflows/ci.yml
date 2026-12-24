@@ -34,6 +34,28 @@ jobs:
       - name: Run unit tests
         run: npm test
 
+      - name: Verify action wrapper script
+        shell: bash
+        env:
+          GHOSTCHECK_INPUT_FAIL_ON: warning
+          GHOSTCHECK_INPUT_NO_GIT: "true"
+        run: |
+          set -euo pipefail
+          GHOSTCHECK_INPUT_PATH=tests/fixtures/sample-repo \
+          GHOSTCHECK_INPUT_OUT="$RUNNER_TEMP/ghostcheck-action/sample-report.json" \
+          GHOSTCHECK_INPUT_SARIF="$RUNNER_TEMP/ghostcheck-action/sample.sarif" \
+            bash scripts/action-run.sh && sample_code=0 || sample_code=$?
+          test "$sample_code" -eq 2
+          test -s "$RUNNER_TEMP/ghostcheck-action/sample-report.json"
+          test -s "$RUNNER_TEMP/ghostcheck-action/sample.sarif"
+
+          GHOSTCHECK_INPUT_PATH=tests/fixtures/clean-repo \
+          GHOSTCHECK_INPUT_OUT="$RUNNER_TEMP/ghostcheck-action/clean-report.json" \
+          GHOSTCHECK_INPUT_SARIF="$RUNNER_TEMP/ghostcheck-action/clean.sarif" \
+            bash scripts/action-run.sh
+          test -s "$RUNNER_TEMP/ghostcheck-action/clean-report.json"
+          test -s "$RUNNER_TEMP/ghostcheck-action/clean.sarif"
+
   e2e:
     name: Playwright · browser suite
     # Playwright 1.58 ships browser builds for Ubuntu 24.04, not 26.04 yet.

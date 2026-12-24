@@ -9,7 +9,6 @@
 ## Setup
 
 ```powershell
-cd projects/ghostcheck
 npm ci
 npm run build
 ```

@@ -17,16 +17,17 @@
 - Web UI: landing, onboarding, repositories, scan history, findings list and detail, instruction explorer, graph explorer, configuration, docs, 404/error states.
 - CLI: scan, compare, explain, config, version, with stable exit codes and CI gating.
 - SQLite persistence with migrations and interrupted-scan recovery.
-- 45 unit/integration tests across 7 files and a Playwright suite covering the primary flows.
+- 52 unit/integration tests across 8 files and a Playwright suite covering the primary flows.
 
 ## Current development (0.1.x)
 
-- Documentation and screenshots.
-- Browser test coverage for console/runtime errors on every primary page.
-- Additional instruction-format fixtures.
-- Hardening malformed ZIP and malformed instruction edge cases.
-- SARIF 2.1.0 report export through the analyzer, CLI, HTTP API and web UI.
+- SARIF 2.1.0 export through the analyzer, CLI, HTTP API and web UI.
 - Report retention and cleanup: per-repository pruning via store, CLI, API, and the `/history` UI, plus single-scan deletion for terminal scans.
+- Composite GitHub Action (`action.yml`) and `scripts/action-run.sh` wrapper with JSON report, optional SARIF output, stable exit codes and CI fixture checks.
+- CI workflow extended with action wrapper smoke checks; static product page (`site/`) with a GitHub Pages workflow.
+- `Dockerfile`, `.dockerignore` and loopback-only `docker-compose.yml` (packaged; unverified locally because Docker is unavailable in the authoring workspace).
+- Commercial documentation (`COMMERCIAL.md`) for optional setup and maintainer support plans; source remains MIT.
+- 52 unit/integration tests across 8 files.
 
 ## Planned
 
@@ -63,6 +64,8 @@
 - Graph output is capped at 450 nodes and 900 edges.
 - Patch export is a diff against scan-time snapshots; it is not applied automatically.
 - No hosted demo, no fabricated repository data.
+- Docker and Compose files are packaged but unverified locally; validate on a Docker host before using in production.
+- The GitHub Action rebuilds from source per job and does not yet have a published npm package or prebuilt binary.
 
 ## Release criteria for 0.2.0
 

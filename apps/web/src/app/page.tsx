@@ -297,6 +297,13 @@ npm run cli -- scan ./your-repo \\
               GitHub
               <span aria-hidden="true">↗</span>
             </a>
+            <a
+              href={`${REPO_URL}/blob/main/COMMERCIAL.md`}
+              className="px-1 py-2.5 text-sm font-medium text-mist-300 underline decoration-ink-700 underline-offset-4 hover:text-mist-100"
+              rel="noreferrer"
+            >
+              Plans &amp; support
+            </a>
           </div>
         </div>
       </section>

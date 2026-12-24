@@ -77,8 +77,8 @@ export default function DocsPage(): ReactNode {
         </section>
 
         <section className="panel p-5 sm:p-6">
-          <h2 className="text-lg font-semibold text-mist-100">CLI</h2>
-          <p className="mt-2 text-sm leading-6 text-mist-300">After building the workspace, run the CLI from the product root with <code className="font-mono text-xs">node apps/cli/dist/index.js</code> or via <code className="font-mono text-xs">npm run cli --</code>.</p>
+          <h2 className="text-lg font-semibold text-mist-100">CLI, CI and GitHub Action</h2>
+          <p className="mt-2 text-sm leading-6 text-mist-300">After building the workspace, run the CLI from the product root with <code className="font-mono text-xs">node apps/cli/dist/index.js</code> or via <code className="font-mono text-xs">npm run cli --</code>. The root <code className="font-mono text-xs">action.yml</code> wraps the same CLI for GitHub Actions; inputs, outputs, SARIF upload and the direct CLI alternative are in <a href="https://github.com/Parrot-tries/ghostcheck/blob/main/docs/CI.md" className="link" rel="noreferrer">docs/CI.md</a>, and optional paid setup is described in <a href="https://github.com/Parrot-tries/ghostcheck/blob/main/COMMERCIAL.md" className="link" rel="noreferrer">COMMERCIAL.md</a>.</p>
           <pre className="code-block mt-3">{`ghostcheck scan <path> [--json] [--out report.json] [--db state.db]
                   [--config file.json] [--no-repo-config] [--no-git]
                   [--max-files N] [--max-duration-ms N] [--fail-on LEVEL]

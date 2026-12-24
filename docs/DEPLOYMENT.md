@@ -13,8 +13,9 @@ GHOSTCHECK runs as one Next.js server process backed by SQLite and a local data 
 
 ## Install and build
 
+From the repository root:
+
 ```powershell
-cd projects/ghostcheck
 npm ci
 npm run build
 ```
@@ -97,6 +98,34 @@ Add rate limiting and request-body limits at the proxy. The app sets `X-Content-
 
 Do not expose the raw port. The API accepts local filesystem paths for scans; anyone who can call it can ask the server to read directories the server process can access. That is the intended power of a local tool and the reason it is not a public service.
 
+## Docker and Compose (unverified locally)
+
+The repository includes a multi-stage `Dockerfile` (Node 24 bookworm-slim, non-root `node` user, `/data` volume, health check on `/api/health`) and a `docker-compose.yml` that publishes `127.0.0.1:3100:3100` only and stores SQLite data in the named volume `ghostcheck-data`.
+
+```powershell
+docker compose up -d --build
+docker compose ps
+Invoke-RestMethod http://127.0.0.1:3100/api/health
+```
+
+Equivalent plain Docker run:
+
+```powershell
+docker build -t ghostcheck:local .
+docker run --rm -p 127.0.0.1:3100:3100 -v ghostcheck-data:/data ghostcheck:local
+```
+
+- Data persists at `/data` inside the volume (`/data/ghostcheck.db`, uploads and work directories).
+- Local directory scans read paths inside the container. Mount a repository read-only and scan the mount path, or use a ZIP upload from the UI/API.
+- The build stage runs `npm ci --no-audit --no-fund && npm run build`; the runtime stage runs `npm run start:web`.
+- **Verification status:** these container files were added on 2026-12-24 in a workspace without a Docker engine. They have not been built or run there and are labelled unverified in the README and product page. Validate on a machine with Docker before relying on them; the documented Node.js path above is the verified route. Commercial setup engagements validate the Docker path on your host if you choose it, or use the Node.js path and state that in writing.
+
+## GitHub Action and CI
+
+The root `action.yml` is a composite GitHub Action. It sets up Node.js 24, runs `npm ci` and `npm run build` inside the action checkout, then runs `scripts/action-run.sh` against the caller workspace using the built CLI. The action writes `$RUNNER_TEMP/ghostcheck-report.json` by default, optionally writes a SARIF 2.1.0 log, and returns the CLI exit code (`2` when findings meet `fail-on`).
+
+The `.github/workflows/ci.yml` workflow builds, runs `npm test`, exercises `scripts/action-run.sh` against both `tests/fixtures/sample-repo` (expects exit 2 plus report and SARIF files) and `tests/fixtures/clean-repo` (expects exit 0), then runs the Playwright suite on Ubuntu 24.04. Inputs, outputs and upload examples: [CI.md](CI.md).
+
 ## Operations
 
 - **Cancellation**: the UI calls `/api/scans/{id}/cancel`; the analyzer checks the abort flag between stages and the scan ends as `cancelled`.
@@ -108,6 +137,7 @@ Do not expose the raw port. The API accepts local filesystem paths for scans; an
 ## Security checklist
 
 - [ ] Bound to loopback or behind an authenticated proxy
+- [ ] If using Compose, the published port stays `127.0.0.1:3100:3100` (do not widen to `0.0.0.0`)
 - [ ] `GHOSTCHECK_DATA_DIR` on an encrypted volume if repositories are sensitive
 - [ ] Data directory backed up and restore tested
 - [ ] Disk usage monitored (reports contain source text and graph data)
@@ -126,3 +156,6 @@ Do not expose the raw port. The API accepts local filesystem paths for scans; an
 | Scan is much slower than expected | Large tree or Git history | Lower `maxFiles`, raise `maxDurationMs`, or disable Git history |
 | Rescan button is unavailable | Repository came from an uploaded ZIP | Upload the archive again |
 | Findings show `Semantic/LLM analysis: not run` | No semantic provider is configured in this build | Expected; deterministic rules only |
+| `docker compose up` fails locally | Docker was not verified in the authoring workspace | Confirm Docker Desktop/engine is running and use the Node.js path if blocked |
+| Action step fails with exit 2 | Findings at or above `fail-on` were written | Download the report artifact; raise `fail-on` or fix findings |
+| Action cannot install dependencies | Runner has no npm registry access | Use a runner with registry access or a mirror; see [CI.md](CI.md) |

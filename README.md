@@ -11,15 +11,16 @@
 Every finding cites the instruction location, the repository evidence, a confidence basis, and a concrete suggested correction. Nothing is guessed, and nothing is modified without review.
 
 **Portfolio case study:** <https://parrot-tries.github.io/#project-ghostcheck>
+**Product page:** <https://parrot-tries.github.io/ghostcheck/> · **Plans and support:** [COMMERCIAL.md](COMMERCIAL.md)
 
-[Quick start](#quick-start) · [CLI](#cli) · [API](#api) · [Architecture](#architecture-summary) · [Verification](#verification) · [Docs](#documentation)
+[Quick start](#quick-start) · [CLI](#cli) · [API](#api) · [CI and Action](#ci-and-github-action) · [Deployment](#deployment) · [Verification](#verification) · [Docs](#documentation)
 
 ![GHOSTCHECK landing page](docs/screenshots/landing.png)
 
 ## Contents
 
-- [Why](#why) · [What it does](#what-it-does) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [CLI](#cli) · [API](#api)
-- [Architecture summary](#architecture-summary) · [Verification](#verification) · [Scope](#scope) · [Limits](#limits) · [Documentation](#documentation) · [License](#license)
+- [Why](#why) · [What it does](#what-it-does) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [CLI](#cli) · [API](#api) · [CI and GitHub Action](#ci-and-github-action) · [Deployment](#deployment)
+- [Architecture summary](#architecture-summary) · [Verification](#verification) · [Scope](#scope) · [Limits](#limits) · [Plans and support](#plans-and-support) · [Documentation](#documentation) · [License](#license)
 
 ## Why
 
@@ -91,6 +92,37 @@ npm run cli -- version
 
 Exit codes: `0` success, `1` error, `2` findings at/above `--fail-on`, `64` usage, `130` interrupted. Full reference: [docs/CLI.md](docs/CLI.md).
 
+### CI and GitHub Action
+
+`action.yml` is a composite GitHub Action that builds GHOSTCHECK, scans the caller's checked-out repository, writes a JSON report, optionally converts it to SARIF 2.1.0, and exits with the CLI code:
+
+```yaml
+jobs:
+  instructions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: Parrot-tries/ghostcheck@main
+        with:
+          path: .
+          fail-on: warning
+          out: ghostcheck-report.json
+          sarif: ghostcheck.sarif
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ghostcheck-report
+          path: |
+            ghostcheck-report.json
+            ghostcheck.sarif
+```
+
+The CI workflow (`.github/workflows/ci.yml`) builds the workspace, runs the Vitest suites, exercises `scripts/action-run.sh` against both fixtures, and runs Playwright. Inputs, outputs and the direct CLI alternative: [docs/CI.md](docs/CI.md).
+
+### Deployment
+
+The default path is a local Node.js 24+ process on `127.0.0.1:3100` with SQLite under `GHOSTCHECK_DATA_DIR`. A `Dockerfile` and `docker-compose.yml` are included; Compose publishes `127.0.0.1:3100` only. Docker was unavailable in the authoring workspace, so the container build has not been run locally and is labelled unverified in the verification table. Setup, data layout, backup and the authenticating reverse-proxy profile: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 ### API
 
 The web app exposes a JSON API on the same port: health, repositories, scans (local and ZIP), scan report download, finding review, patch export, comparison, and configuration. See [docs/API.md](docs/API.md).
@@ -140,8 +172,12 @@ tests/
   unit/         Vitest suites
   e2e/          Playwright suites
   fixtures/     sample-repo and clean-repo
-scripts/        capture_screenshots.mjs, make-bin.mjs
-docs/           API.md, CLI.md, DEPLOYMENT.md, screenshots/
+action.yml      composite GitHub Action wrapper
+scripts/        action-run.sh, capture_screenshots.mjs, make-bin.mjs
+site/           static product page published to GitHub Pages
+docs/           API.md, CLI.md, CI.md, DEPLOYMENT.md, screenshots/
+Dockerfile      single-container build and run (not built in the authoring workspace)
+docker-compose.yml  loopback-only Compose profile
 ```
 
 ## Verification
@@ -157,11 +193,14 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Verified on 2026-12-16 (Windows 11, Node 26.15.0):
+Verified on 2026-12-24 (Windows 11, Node 26.15.0):
 
 - `npm run build` — **success** (packages, CLI, and all web routes).
-- `npm test` — **45 tests passed** across 7 files (~11.3 s).
-- `npm run test:e2e` — **8 Playwright tests passed** (~18.8 s), covering landing/health/security headers, local scan validation and completion, review + patch export, instruction explorer, graph, rescan/compare, configuration persistence/reset, ZIP scan with zero findings, and unknown-scan 404s.
+- `npm test` — **52 tests passed** across 8 files (~43 s).
+- `npm run test:e2e` — **8 Playwright tests** covering landing/health/security headers, local scan validation and completion, review + patch export, instruction explorer, graph, rescan/compare, configuration persistence/reset, ZIP scan with zero findings, and unknown-scan 404s (verified through GitHub Actions).
+- GitHub Actions `ci.yml` — build, 52 unit tests, `scripts/action-run.sh` fixture checks, and Playwright browser suite.
+- GitHub Pages `pages.yml` — deploys `site/` to <https://parrot-tries.github.io/ghostcheck/>.
+- Docker image build and Compose run — **not verified locally**; Docker was unavailable in the authoring workspace and the files are packaged unbuilt there.
 
 There are no benchmark claims and no synthetic repository data. `tests/fixtures/sample-repo` is a small checked-in repository designed to trigger the rules; `clean-repo` is designed to produce zero findings.
 
@@ -185,17 +224,32 @@ What GHOSTCHECK deliberately does not do in this build:
 - The product is a single-user local service without tenant isolation. Do not expose it publicly without an authenticated proxy.
 - Reports contain repository text and paths; protect the data directory.
 
+## Plans and support
+
+GHOSTCHECK is MIT-licensed. The source stays MIT under every plan, with no license gates, seat checks or telemetry.
+
+| Plan | Price | Scope |
+| --- | --- | --- |
+| Community | $0 | Full source, local dashboard, API, CLI, action wrapper, rules, reports and docs |
+| Commercial setup | $490 one-time | Private build and deployment, CI wiring in one repository, two repositories scanned with a walkthrough, handover notes, 30 days of email support |
+| Maintainer support | $99/month | Priority email replies, dependency and runtime upgrade reviews, up to two report triages and one configuration review per month |
+
+Plans are invoiced by email; this repository and the static page do not process card payments. GHOSTCHECK is a local-first tool, not a hosted multi-tenant service. Scope, exclusions and verification caveats: [COMMERCIAL.md](COMMERCIAL.md).
+
 ## Documentation
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — components, pipeline, rules, storage, security boundaries, trade-offs
 - [docs/API.md](docs/API.md) — endpoints, payloads, status codes
 - [docs/CLI.md](docs/CLI.md) — commands, flags, exit codes, configuration file
-- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — install, run, data layout, reverse proxy, operations
+- [docs/CI.md](docs/CI.md) — GitHub Action wrapper, inputs, outputs, SARIF upload and direct CLI usage
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — install, run, data layout, Docker, reverse proxy, operations
+- [COMMERCIAL.md](COMMERCIAL.md) — paid setup and support plans, scope, exclusions, how to start
 - [ROADMAP.md](ROADMAP.md) — completed work, next milestones, release criteria
 - [PRIOR_ART.md](PRIOR_ART.md) — overlapping standards, tools, and honest differentiation
 - [SECURITY.md](SECURITY.md) — security model, controls, known limitations
 - [CONTRIBUTING.md](CONTRIBUTING.md) — setup, tests, conventions, PR process
 - [CHANGELOG.md](CHANGELOG.md) — release history
+- [Product page](https://parrot-tries.github.io/ghostcheck/) — screenshots, plans, verification status
 
 ## License
 
