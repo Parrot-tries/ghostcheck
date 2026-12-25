@@ -10,8 +10,7 @@
 
 Every finding cites the instruction location, the repository evidence, a confidence basis, and a concrete suggested correction. Nothing is guessed, and nothing is modified without review.
 
-**Portfolio case study:** <https://parrot-tries.github.io/#project-ghostcheck>
-**Product page:** <https://parrot-tries.github.io/ghostcheck/> · **Plans and support:** [COMMERCIAL.md](COMMERCIAL.md)
+**Product page:** <https://parrot-tries.github.io/ghostcheck/> · **Portfolio case study:** <https://parrot-tries.github.io/#project-ghostcheck> · **Plans and support:** [COMMERCIAL.md](COMMERCIAL.md)
 
 [Quick start](#quick-start) · [CLI](#cli) · [API](#api) · [CI and Action](#ci-and-github-action) · [Deployment](#deployment) · [Verification](#verification) · [Docs](#documentation)
 
