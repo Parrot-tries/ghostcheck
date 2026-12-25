@@ -18,7 +18,7 @@ Every finding cites the instruction location, the repository evidence, a confide
 
 ## Contents
 
-- [Why](#why) · [What it does](#what-it-does) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [CLI](#cli) · [API](#api) · [CI and GitHub Action](#ci-and-github-action) · [Deployment](#deployment)
+- [Why](#why) · [What it does](#what-it-does) · [How a scan runs](#how-a-scan-runs) · [Example finding](#example-finding) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [CLI](#cli) · [API](#api) · [CI and GitHub Action](#ci-and-github-action) · [Deployment](#deployment)
 - [Architecture summary](#architecture-summary) · [Verification](#verification) · [Scope](#scope) · [Limits](#limits) · [Plans and support](#plans-and-support) · [Documentation](#documentation) · [License](#license)
 
 ## Why
@@ -47,6 +47,44 @@ GHOSTCHECK makes that drift visible, with evidence, before an agent burns a sess
 | History | Bounded local Git inspection for deleted/renamed components and stale docs |
 | Reports | Schema-versioned JSON and SARIF 2.1.0, downloadable from the UI, CLI or API (the SARIF log carries rule metadata, automatic-correction fixes and stable finding fingerprints) |
 | Comparison | Finding sets between two scans: new, resolved, persisting |
+
+## How a scan runs
+
+1. **Ingest** the repository from a local path or a ZIP archive. Limits and every applied bound are written into the report.
+2. **Discover** instruction files: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, Cursor, Windsurf and Cline rules, Copilot instructions, `CONTRIBUTING`, README files and `docs/`.
+3. **Extract** commands, paths, package managers, frameworks, environments and conventions with their file and line range.
+4. **Collect repository facts** from manifests, lockfiles, dependencies, scripts, source directories and bounded local Git history.
+5. **Apply the 10 deterministic rules** and attach evidence, a confidence basis and a suggested correction to every finding.
+6. **Report** schema-versioned JSON, SARIF 2.1.0, a finding comparison between scans and a unified patch export for accepted automatic corrections.
+
+## Example finding
+
+A scan of a repository whose `AGENTS.md` says `pnpm` while `package-lock.json` is checked in produces a finding like this (abridged from [docs/API.md](docs/API.md)):
+
+```json
+{
+  "ruleId": "package-manager-mismatch",
+  "family": "package-manager",
+  "title": "Package-manager requirement conflicts with repository evidence",
+  "severity": "WARNING",
+  "filePath": "AGENTS.md",
+  "lineStart": 3,
+  "lineEnd": 3,
+  "originalText": "Use pnpm to install dependencies and run scripts.",
+  "evidence": [
+    { "kind": "lockfile", "summary": "package-lock.json is present.", "filePath": "package-lock.json" }
+  ],
+  "confidence": { "level": "high", "basis": "Direct lockfile and instruction evidence." },
+  "suggestedCorrection": {
+    "available": true,
+    "operation": "replace-line",
+    "replacementText": "Use npm to install dependencies and run scripts."
+  },
+  "verificationStatus": "unverified"
+}
+```
+
+A review accepts, rejects or resets each finding with an optional note; accepted automatic corrections are exported as a diff and never written to the scanned tree.
 
 ## Screenshots
 
